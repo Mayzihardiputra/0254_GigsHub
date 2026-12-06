@@ -42,3 +42,34 @@ Pada minggu ketiga, pengembangan awal aplikasi **GigsHub – Event, Concert, & E
 - Persiapan Retrofit dan OkHttp untuk integrasi REST API.
 - Persiapan Coroutines, Kotlin Serialization, Coil, dan ViewModel.
 
+## WEEK 4 (4 Desember 2026)
+### Revisi SRS dan Pengembangan Backend REST API
+
+Pada minggu keempat, dilakukan revisi dokumen SRS berdasarkan masukan asisten dosen, kemudian dilanjutkan dengan pembangunan backend REST API untuk aplikasi **GigsHub** menggunakan Laravel. Source code backend tersedia di repository terpisah: [0254_API_GigsHub](https://github.com/Mayzihardiputra/0254_API_GigsHub).
+
+**Revisi SRS:**
+
+- Memperbaiki Use Case Diagram dengan memisahkan diagram per aktor (User dan Organizer) serta melengkapi relasi include dan extend.
+- Memperbaiki seluruh Activity Diagram agar hanya memiliki satu titik awal dan satu titik akhir.
+- Mengganti ERD menggunakan notasi Chen.
+- Menambahkan Relational Analysis Table (RAT).
+- Melengkapi Kamus Data per tabel dengan kolom contoh data.
+
+**Pengembangan Backend:**
+
+- Membuat project backend Laravel dan menghubungkannya dengan database MySQL melalui Laragon.
+- Membuat struktur database untuk 6 tabel utama sesuai ERD pada SRS (users, events, lineups, ticket_categories, orders, reviews).
+- Membuat model beserta relasi antar tabel dan data contoh (seeder) untuk pengujian.
+- Mengimplementasikan autentikasi JWT (register, login, refresh token, dan logout).
+- Membatasi akses fitur berdasarkan peran User dan Organizer.
+- Menguji endpoint API dan memastikan seluruh test berhasil.
+
+**Teknologi yang Digunakan:**
+- Laravel
+- MySQL
+- Laragon
+- JWT Authentication
+
+**Pekerjaan yang Sedang Dipersiapkan:**
+- Pembuatan fitur CRUDS untuk Event, Lineup, Kategori Tiket, Pemesanan Tiket, dan Ulasan.
+- Integrasi aplikasi Android dengan backend.
