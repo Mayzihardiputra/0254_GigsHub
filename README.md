@@ -1,19 +1,19 @@
 # GigsHub – Weekly Project
 
-## Week 1 (13 November 2026)
+## Week 1 (9 – 15 November 2026)
 ## Software Requirement Specification (SRS)
 
 Pada minggu pertama, dilakukan penyusunan dokumen Software Requirement Specification (SRS) untuk aplikasi GigsHub. Dokumen ini berisi identifikasi kebutuhan sistem, tujuan pengembangan aplikasi, fitur-fitur utama, serta gambaran fungsionalitas aplikasi yang akan dikembangkan. SRS digunakan sebagai pedoman dan acuan dalam proses pengembangan aplikasi pada minggu-minggu berikutnya.
 Merancang awalan untuk srs
 <img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/738d1424-9f85-4345-ae89-cea9c34034aa" />
 
-## Week 2 (20 November 2026)
+## Week 2 (16 – 22 November 2026)
 ## GitHub Repository Setup
 
 Pada minggu kedua, dilakukan pembuatan repository GitHub sebagai tempat penyimpanan dan pengelolaan source code project GigsHub. Selain itu, dilakukan initial commit sebagai langkah awal untuk memulai dokumentasi dan version control project. Tahap ini bertujuan agar setiap perkembangan dan perubahan kode selama proses pengembangan dapat tersimpan serta terorganisir dengan baik.
 <img width="1917" height="1017" alt="image" src="https://github.com/user-attachments/assets/c465d610-8c80-4828-881a-b99f00e237d1" />
 
-## WEEK 3 (27 November 2026)
+## WEEK 3 (23 – 29 November 2026)
 ### Inisialisasi Proyek dan Pengembangan Tampilan Awal
 
 Pada minggu ketiga, pengembangan awal aplikasi **GigsHub – Event, Concert, & E-Ticket Companion App** mulai dilakukan menggunakan Android Studio.
@@ -42,7 +42,7 @@ Pada minggu ketiga, pengembangan awal aplikasi **GigsHub – Event, Concert, & E
 - Persiapan Retrofit dan OkHttp untuk integrasi REST API.
 - Persiapan Coroutines, Kotlin Serialization, Coil, dan ViewModel.
 
-## WEEK 4 (4 Desember 2026)
+## WEEK 4 (30 November – 6 Desember 2026)
 ### Revisi SRS dan Pengembangan Backend REST API
 
 Pada minggu keempat, dilakukan revisi dokumen SRS berdasarkan masukan asisten dosen, kemudian dilanjutkan dengan pembangunan backend REST API untuk aplikasi **GigsHub** menggunakan Laravel. Source code backend tersedia di repository terpisah: [0254_API_GigsHub](https://github.com/Mayzihardiputra/0254_API_GigsHub).
