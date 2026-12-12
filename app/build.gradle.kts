@@ -102,6 +102,12 @@ dependencies {
     implementation(libs.coil.compose)
 
     // =====================================
+    // DATASTORE - PENYIMPANAN TOKEN SESI
+    // =====================================
+
+    implementation(libs.androidx.datastore.preferences)
+
+    // =====================================
     // UNIT TESTING
     // =====================================
 
