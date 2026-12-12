@@ -11,6 +11,9 @@ private val GigsHubColorScheme = lightColorScheme(
 
     secondary = WarmMocha,
     onSecondary = Espresso,
+    // Dipakai komponen terpilih (mis. SegmentedButton); tanpa ini Material 3 memakai ungu bawaan.
+    secondaryContainer = Latte,
+    onSecondaryContainer = Espresso,
 
     tertiary = Latte,
     onTertiary = Espresso,

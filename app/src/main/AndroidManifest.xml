@@ -4,6 +4,11 @@
 
     <!-- Akses ke GigsHub API -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!--
+        Android 17 (API 37) ke atas: wajib untuk menghubungi server di jaringan lokal
+        (backend di laptop lewat 10.0.2.2 / IP Wi-Fi). Diminta saat aplikasi dibuka.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <application
         android:name=".GigsHubApplication"

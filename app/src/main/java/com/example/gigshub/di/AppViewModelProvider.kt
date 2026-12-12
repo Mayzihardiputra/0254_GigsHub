@@ -1,0 +1,25 @@
+package com.example.gigshub.di
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.gigshub.GigsHubApplication
+import com.example.gigshub.feature.auth.login.LoginViewModel
+import com.example.gigshub.feature.auth.register.RegisterViewModel
+
+/**
+ * Factory untuk semua ViewModel: mengambil dependency dari AppContainer.
+ * Pemakaian di layar: viewModel(factory = AppViewModelProvider.Factory)
+ */
+object AppViewModelProvider {
+
+    val Factory: ViewModelProvider.Factory = viewModelFactory {
+        initializer { LoginViewModel(container().authRepository) }
+        initializer { RegisterViewModel(container().authRepository) }
+    }
+}
+
+private fun CreationExtras.container(): AppContainer =
+    (this[APPLICATION_KEY] as GigsHubApplication).container
