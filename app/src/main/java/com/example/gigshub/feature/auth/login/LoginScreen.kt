@@ -39,14 +39,14 @@ import com.example.gigshub.domain.model.User
 
 /**
  * Layar Login (FR-04 s.d. FR-06).
- * @param registeredMessage pesan dari layar Register (mis. "Registrasi berhasil"), ditampilkan sekali.
+ * @param infoMessage pesan satu kali dari layar lain (mis. "Registrasi berhasil" atau "Sesi berakhir").
  */
 @Composable
 fun LoginScreen(
     onNavigateToRegister: () -> Unit,
     onLoginSuccess: (User) -> Unit,
-    registeredMessage: String? = null,
-    onRegisteredMessageShown: () -> Unit = {},
+    infoMessage: String? = null,
+    onInfoMessageShown: () -> Unit = {},
     viewModel: LoginViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,10 +58,10 @@ fun LoginScreen(
             viewModel.onMessageShown()
         }
     }
-    LaunchedEffect(registeredMessage) {
-        registeredMessage?.let {
+    LaunchedEffect(infoMessage) {
+        infoMessage?.let {
             snackbarHostState.showSnackbar(it)
-            onRegisteredMessageShown()
+            onInfoMessageShown()
         }
     }
     LaunchedEffect(uiState.loggedInUser) {

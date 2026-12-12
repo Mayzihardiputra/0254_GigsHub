@@ -6,6 +6,8 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.gigshub.GigsHubApplication
+import com.example.gigshub.core.navigation.AppViewModel
+import com.example.gigshub.feature.auth.splash.SplashViewModel
 import com.example.gigshub.feature.auth.login.LoginViewModel
 import com.example.gigshub.feature.auth.register.RegisterViewModel
 
@@ -16,6 +18,8 @@ import com.example.gigshub.feature.auth.register.RegisterViewModel
 object AppViewModelProvider {
 
     val Factory: ViewModelProvider.Factory = viewModelFactory {
+        initializer { AppViewModel(container().authRepository) }
+        initializer { SplashViewModel(container().authRepository) }
         initializer { LoginViewModel(container().authRepository) }
         initializer { RegisterViewModel(container().authRepository) }
     }
