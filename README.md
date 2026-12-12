@@ -73,3 +73,34 @@ Pada minggu keempat, dilakukan revisi dokumen SRS berdasarkan masukan asisten do
 **Pekerjaan yang Sedang Dipersiapkan:**
 - Pembuatan fitur CRUDS untuk Event, Lineup, Kategori Tiket, Pemesanan Tiket, dan Ulasan.
 - Integrasi aplikasi Android dengan backend.
+
+## WEEK 5 (7 – 13 Desember 2026)
+### Integrasi Autentikasi Android dengan Backend
+
+Pada minggu kelima, aplikasi Android **GigsHub** mulai dihubungkan dengan backend REST API yang telah dibuat pada minggu sebelumnya. Fokus minggu ini adalah fitur autentikasi lengkap, mulai dari registrasi, login, penyimpanan sesi, hingga logout, serta tampilan halaman utama yang berbeda sesuai peran pengguna.
+
+**Pekerjaan yang Telah Diselesaikan:**
+
+- Merapikan struktur package proyek agar sesuai dengan modul fitur pada SRS.
+- Menyimpan sesi login (Access Token, Refresh Token, dan data pengguna) secara lokal menggunakan DataStore.
+- Menghubungkan aplikasi dengan backend menggunakan Retrofit dan OkHttp, termasuk pembaruan token secara otomatis ketika Access Token kedaluwarsa.
+- Membuat repository autentikasi dengan pola MVVM untuk proses register, login, profil, dan logout.
+- Membuat halaman Login dan Register beserta validasi input (format email, nama tanpa simbol, nomor telepon hanya angka, dan konfirmasi kata sandi).
+- Menyamakan aturan validasi input pada backend agar data yang masuk tetap terjaga.
+- Membuat halaman Splash yang memeriksa sesi tersimpan sehingga pengguna tidak perlu login ulang.
+- Membuat navigasi berdasarkan peran: User diarahkan ke Home Penonton, sedangkan Organizer diarahkan ke Dashboard Organizer.
+- Membuat halaman Profil dan fitur Logout dengan dialog konfirmasi.
+- Menambahkan izin akses jaringan lokal agar aplikasi dapat terhubung ke backend pada Android 17.
+- Menguji seluruh alur autentikasi pada Android Emulator dengan backend yang berjalan di Laragon.
+
+**Teknologi yang Digunakan:**
+- Kotlin dan Jetpack Compose
+- Navigation Compose
+- Retrofit dan OkHttp
+- Kotlin Serialization
+- DataStore Preferences
+- Laravel REST API (JWT)
+
+**Pekerjaan yang Sedang Dipersiapkan:**
+- Pembuatan fitur CRUDS Event, Lineup, dan Kategori Tiket untuk Organizer.
+- Menampilkan daftar dan detail event pada halaman User.
