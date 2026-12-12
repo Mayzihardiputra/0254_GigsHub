@@ -1,0 +1,24 @@
+package com.example.gigshub.di
+
+import android.content.Context
+import android.content.pm.ApplicationInfo
+import com.example.gigshub.core.network.NetworkModule
+import com.example.gigshub.core.storage.SessionManager
+import com.example.gigshub.data.remote.api.AuthApi
+import retrofit2.Retrofit
+
+/**
+ * Dependency injection manual: satu tempat untuk membuat objek yang dipakai bersama
+ * (SessionManager, Retrofit, API service, dan nanti repository).
+ * Dibuat sekali di GigsHubApplication, lalu diambil oleh ViewModel.
+ */
+class AppContainer(context: Context) {
+
+    private val isDebug = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    val sessionManager = SessionManager(context)
+
+    private val retrofit: Retrofit = NetworkModule.createRetrofit(sessionManager, isDebug)
+
+    val authApi: AuthApi = retrofit.create(AuthApi::class.java)
+}
