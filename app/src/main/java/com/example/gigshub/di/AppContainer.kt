@@ -5,6 +5,8 @@ import android.content.pm.ApplicationInfo
 import com.example.gigshub.core.network.NetworkModule
 import com.example.gigshub.core.storage.SessionManager
 import com.example.gigshub.data.remote.api.AuthApi
+import com.example.gigshub.data.repository.AuthRepositoryImpl
+import com.example.gigshub.domain.repository.AuthRepository
 import retrofit2.Retrofit
 
 /**
@@ -20,5 +22,8 @@ class AppContainer(context: Context) {
 
     private val retrofit: Retrofit = NetworkModule.createRetrofit(sessionManager, isDebug)
 
-    val authApi: AuthApi = retrofit.create(AuthApi::class.java)
+    private val authApi: AuthApi = retrofit.create(AuthApi::class.java)
+
+    // ===== Repository (dipakai ViewModel) =====
+    val authRepository: AuthRepository = AuthRepositoryImpl(authApi, sessionManager)
 }
