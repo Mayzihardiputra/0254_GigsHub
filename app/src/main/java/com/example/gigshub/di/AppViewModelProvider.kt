@@ -10,6 +10,7 @@ import com.example.gigshub.core.navigation.AppViewModel
 import com.example.gigshub.feature.auth.splash.SplashViewModel
 import com.example.gigshub.feature.auth.login.LoginViewModel
 import com.example.gigshub.feature.auth.register.RegisterViewModel
+import com.example.gigshub.feature.profile.ProfileViewModel
 
 /**
  * Factory untuk semua ViewModel: mengambil dependency dari AppContainer.
@@ -22,6 +23,7 @@ object AppViewModelProvider {
         initializer { SplashViewModel(container().authRepository) }
         initializer { LoginViewModel(container().authRepository) }
         initializer { RegisterViewModel(container().authRepository) }
+        initializer { ProfileViewModel(container().authRepository) }
     }
 }
 

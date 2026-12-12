@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,8 +23,15 @@ import com.example.gigshub.core.ui.theme.GigsHubTheme
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrganizerDashboardScreen(nama: String) {
-    Scaffold(topBar = { TopAppBar(title = { Text("Dashboard Organizer") }) }) { innerPadding ->
+fun OrganizerDashboardScreen(nama: String, onOpenProfile: () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Dashboard Organizer") },
+                actions = { TextButton(onClick = onOpenProfile) { Text("Profil") } },
+            )
+        },
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .padding(innerPadding)
@@ -48,5 +56,5 @@ fun OrganizerDashboardScreen(nama: String) {
 @Preview(showBackground = true)
 @Composable
 private fun OrganizerDashboardPreview() {
-    GigsHubTheme { OrganizerDashboardScreen(nama = "Organizer GigsHub") }
+    GigsHubTheme { OrganizerDashboardScreen(onOpenProfile = {}, nama = "Organizer GigsHub") }
 }

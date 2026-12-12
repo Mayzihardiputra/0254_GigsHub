@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
@@ -20,6 +21,7 @@ import com.example.gigshub.feature.auth.splash.SplashDestination
 import com.example.gigshub.feature.auth.splash.SplashScreen
 import com.example.gigshub.feature.home.OrganizerDashboardScreen
 import com.example.gigshub.feature.home.UserHomeScreen
+import com.example.gigshub.feature.profile.ProfileScreen
 
 /** Kunci untuk mengirim pesan satu kali ke layar Login (mis. setelah registrasi / sesi berakhir). */
 private const val KEY_LOGIN_MESSAGE = "login_message"
@@ -31,12 +33,20 @@ fun GigsHubNavHost(
 ) {
     val navController = rememberNavController()
     val sessionState by appViewModel.sessionState.collectAsStateWithLifecycle()
+    val isLoggingOut by appViewModel.isLoggingOut.collectAsStateWithLifecycle()
 
-    // Sesi hilang (Refresh Token kedaluwarsa/dicabut) saat berada di halaman yang butuh login -> ke Login.
+    // Sesi hilang saat berada di halaman yang butuh login -> ke Login.
+    // Penyebab: logout oleh pengguna (FR-09) atau Refresh Token kedaluwarsa/dicabut.
     LaunchedEffect(sessionState) {
         val current = navController.currentDestination ?: return@LaunchedEffect
         if (sessionState == SessionState.LoggedOut && !current.isPublic()) {
-            navController.navigateToLogin(message = "Sesi berakhir, silakan login kembali.")
+            val message = if (appViewModel.isLoggingOut.value) {
+                "Kamu berhasil keluar."
+            } else {
+                "Sesi berakhir, silakan login kembali."
+            }
+            navController.navigateToLogin(message)
+            appViewModel.onLoggedOutHandled()
         }
     }
 
@@ -85,13 +95,26 @@ fun GigsHubNavHost(
         }
 
         composable<Route.UserHome> {
-            UserHomeScreen(nama = nama)
+            UserHomeScreen(nama = nama, onOpenProfile = { navController.openProfile() })
         }
 
         composable<Route.OrganizerDashboard> {
-            OrganizerDashboardScreen(nama = nama)
+            OrganizerDashboardScreen(nama = nama, onOpenProfile = { navController.openProfile() })
+        }
+
+        composable<Route.Profile> {
+            ProfileScreen(
+                // dropUnlessResumed: cegah tombol Kembali ditekan dua kali sehingga Home ikut tertutup
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onLogout = appViewModel::logout,
+                isLoggingOut = isLoggingOut,
+            )
         }
     }
+}
+
+private fun NavController.openProfile() {
+    navigate(Route.Profile) { launchSingleTop = true }
 }
 
 /** Halaman yang boleh dibuka tanpa login. */

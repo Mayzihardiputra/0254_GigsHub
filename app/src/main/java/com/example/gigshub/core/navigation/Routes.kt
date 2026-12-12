@@ -17,6 +17,9 @@ sealed interface Route {
     /** Halaman utama peran ORGANIZER. */
     @Serializable data object OrganizerDashboard : Route
 
+    /** Profil akun dan Logout (semua peran). */
+    @Serializable data object Profile : Route
+
     companion object {
         /** Halaman awal sesuai peran (RBAC). */
         fun homeFor(role: UserRole): Route = when (role) {
