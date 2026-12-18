@@ -28,11 +28,12 @@ import com.example.gigshub.feature.home.OrganizerDashboardScreen
 import com.example.gigshub.feature.lineup.form.LineupFormScreen
 import com.example.gigshub.feature.home.UserHomeScreen
 import com.example.gigshub.feature.profile.ProfileScreen
+import com.example.gigshub.feature.ticket.form.TicketCategoryFormScreen
 
 /** Kunci untuk mengirim pesan satu kali ke layar Login (mis. setelah registrasi / sesi berakhir). */
 private const val KEY_LOGIN_MESSAGE = "login_message"
 
-/** Kunci untuk mengirim pesan hasil simpan/hapus dari formulir event/lineup ke layar sebelumnya. */
+/** Kunci untuk mengirim pesan hasil simpan/hapus dari formulir event/lineup/tiket ke layar sebelumnya. */
 private const val KEY_EVENT_MESSAGE = "event_message"
 
 /** Penanda untuk Kelola Event agar memuat ulang daftar karena event diubah dari layar detail. */
@@ -167,6 +168,10 @@ fun GigsHubNavHost(
                 onEditLineup = { idEvent, idLineup ->
                     navController.navigate(Route.EditLineup(idEvent, idLineup)) { launchSingleTop = true }
                 },
+                onAddTicket = { id -> navController.navigate(Route.CreateTicketCategory(id)) { launchSingleTop = true } },
+                onEditTicket = { idEvent, idKategori ->
+                    navController.navigate(Route.EditTicketCategory(idEvent, idKategori)) { launchSingleTop = true }
+                },
                 resultMessage = resultMessage,
                 onResultMessageShown = { savedState[KEY_EVENT_MESSAGE] = null },
             )
@@ -209,6 +214,20 @@ fun GigsHubNavHost(
             )
         }
 
+        composable<Route.CreateTicketCategory> {
+            TicketCategoryFormScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onFinished = { message -> navController.finishTicketForm(message) },
+            )
+        }
+
+        composable<Route.EditTicketCategory> {
+            TicketCategoryFormScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onFinished = { message -> navController.finishTicketForm(message) },
+            )
+        }
+
         composable<Route.Profile> {
             ProfileScreen(
                 // dropUnlessResumed: cegah tombol Kembali ditekan dua kali sehingga Home ikut tertutup
@@ -224,6 +243,12 @@ fun GigsHubNavHost(
 private fun NavController.finishWithMessage(message: String) {
     previousBackStackEntry?.savedStateHandle?.set(KEY_EVENT_MESSAGE, message)
     popBackStack()
+}
+
+/** Perubahan kategori tiket bisa mengubah harga "Mulai Rp..." pada kartu Kelola Event, jadi daftar ikut dimuat ulang. */
+private fun NavController.finishTicketForm(message: String) {
+    markEventsChanged()
+    finishWithMessage(message)
 }
 
 /** Meminta Kelola Event (bila ada di back stack) memuat ulang daftarnya. */

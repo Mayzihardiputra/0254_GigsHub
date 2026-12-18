@@ -33,3 +33,15 @@ enum class SalesStatus(val label: String) {
         fun from(value: String?): SalesStatus = entries.firstOrNull { it.name == value } ?: DITUTUP
     }
 }
+
+/** Data formulir Tambah/Ubah Kategori Tiket yang dikirim ke backend (FR-25, FR-28). */
+data class TicketCategoryForm(
+    val namaKategori: String,
+    val harga: Long,
+    val kuota: Int,
+    val maksPerPesanan: Int,
+    val mulaiJual: LocalDateTime,
+    val akhirJual: LocalDateTime,
+    val deskripsi: String?,
+    val isActive: Boolean,
+)

@@ -55,7 +55,11 @@ fun OrganizerDashboardScreen(nama: String, onOpenProfile: () -> Unit, onOpenMana
                 "Atur daftar artis dan jadwal tampil: pilih event di Kelola Event, lalu buka tab Lineup.",
                 onClick = onOpenManageEvents,
             )
-            FeatureCard("Kategori Tiket", "Atur harga, kuota, dan periode penjualan tiket.")
+            FeatureCard(
+                "Kategori Tiket",
+                "Atur harga, kuota, dan periode penjualan: pilih event di Kelola Event, lalu buka tab Tiket.",
+                onClick = onOpenManageEvents,
+            )
             FeatureCard("Pesanan & Check-in", "Lihat pesanan masuk dan validasi E-Ticket di pintu masuk.")
         }
     }

@@ -10,8 +10,12 @@ import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.domain.model.Lineup
 import com.example.gigshub.domain.model.LineupForm
 import com.example.gigshub.domain.model.PagedResult
+import com.example.gigshub.domain.model.SalesStatus
+import com.example.gigshub.domain.model.TicketCategory
+import com.example.gigshub.domain.model.TicketCategoryForm
 import com.example.gigshub.domain.repository.EventRepository
 import com.example.gigshub.domain.repository.LineupRepository
+import com.example.gigshub.domain.repository.TicketCategoryRepository
 import com.example.gigshub.feature.event.list.PagedEventListViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,11 +37,13 @@ class ManageEventDetailViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private lateinit var lineups: FakeLineupRepository
+    private lateinit var tickets: FakeTicketCategoryRepository
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         lineups = FakeLineupRepository()
+        tickets = FakeTicketCategoryRepository()
     }
 
     @After
@@ -49,6 +55,7 @@ class ManageEventDetailViewModelTest {
         SavedStateHandle(mapOf(ManageEventDetailViewModel.ARG_ID_EVENT to 1L)),
         FakeEventRepository(),
         lineups,
+        tickets,
     )
 
     @Test
@@ -92,7 +99,39 @@ class ManageEventDetailViewModelTest {
         assertEquals(LoadState.Error("Tidak dapat terhubung ke server."), state.lineups)
     }
 
+    @Test
+    fun ticketStatusFilter_reloadsImmediately_andSearchIsDebounced() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        assertEquals(listOf<Pair<String?, SalesStatus?>>("" to null), tickets.calls)
+        tickets.calls.clear()
+
+        viewModel.onTicketStatusChange(SalesStatus.HABIS)
+        advanceUntilIdle()
+        assertEquals(listOf<Pair<String?, SalesStatus?>>("" to SalesStatus.HABIS), tickets.calls)
+
+        viewModel.onTicketQueryChange("vip")
+        advanceTimeBy(PagedEventListViewModel.SEARCH_DEBOUNCE_MS - 100)
+        assertEquals(1, tickets.calls.size)
+        advanceUntilIdle()
+        assertEquals("vip" to SalesStatus.HABIS, tickets.calls.last())
+        assertEquals(SalesStatus.HABIS, viewModel.uiState.value.ticketStatus)
+    }
+
     // ===== Fake =====
+
+    private class FakeTicketCategoryRepository : TicketCategoryRepository {
+        val calls = mutableListOf<Pair<String?, SalesStatus?>>()
+
+        override suspend fun getCategories(idEvent: Long, query: String?, status: SalesStatus?): Resource<List<TicketCategory>> {
+            calls += query to status
+            return Resource.Success(emptyList())
+        }
+
+        override suspend fun createCategory(idEvent: Long, form: TicketCategoryForm): Resource<TicketCategory> = throw UnsupportedOperationException()
+        override suspend fun updateCategory(idKategoriTiket: Long, form: TicketCategoryForm): Resource<TicketCategory> = throw UnsupportedOperationException()
+        override suspend fun deleteCategory(idKategoriTiket: Long): Resource<String> = throw UnsupportedOperationException()
+    }
 
     private class FakeLineupRepository : LineupRepository {
         val queries = mutableListOf<String?>()

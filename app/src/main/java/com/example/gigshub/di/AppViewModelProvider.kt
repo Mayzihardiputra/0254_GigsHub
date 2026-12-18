@@ -18,6 +18,7 @@ import com.example.gigshub.feature.event.manage.ManageEventDetailViewModel
 import com.example.gigshub.feature.event.manage.ManageEventsViewModel
 import com.example.gigshub.feature.lineup.form.LineupFormViewModel
 import com.example.gigshub.feature.profile.ProfileViewModel
+import com.example.gigshub.feature.ticket.form.TicketCategoryFormViewModel
 
 /**
  * Factory untuk semua ViewModel: mengambil dependency dari AppContainer.
@@ -37,10 +38,22 @@ object AppViewModelProvider {
         initializer { EventFormViewModel(createSavedStateHandle(), container().eventRepository) }
         initializer { EventDetailViewModel(createSavedStateHandle(), container().eventRepository) }
         initializer {
-            ManageEventDetailViewModel(createSavedStateHandle(), container().eventRepository, container().lineupRepository)
+            ManageEventDetailViewModel(
+                createSavedStateHandle(),
+                container().eventRepository,
+                container().lineupRepository,
+                container().ticketCategoryRepository,
+            )
         }
         initializer {
             LineupFormViewModel(createSavedStateHandle(), container().eventRepository, container().lineupRepository)
+        }
+        initializer {
+            TicketCategoryFormViewModel(
+                createSavedStateHandle(),
+                container().eventRepository,
+                container().ticketCategoryRepository,
+            )
         }
     }
 }

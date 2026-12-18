@@ -2,13 +2,11 @@ package com.example.gigshub.feature.event.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -18,14 +16,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.gigshub.core.common.Formatters
 import com.example.gigshub.core.ui.components.ErrorView
 import com.example.gigshub.core.ui.components.LoadingView
 import com.example.gigshub.core.ui.theme.GigsHubTheme
@@ -38,7 +33,7 @@ import com.example.gigshub.domain.model.TicketCategory
 import com.example.gigshub.feature.event.components.DetailSection
 import com.example.gigshub.feature.event.components.EventInfoSection
 import com.example.gigshub.feature.event.components.LineupRow
-import com.example.gigshub.feature.event.components.SalesStatusBadge
+import com.example.gigshub.feature.event.components.TicketCategoryCard
 import java.time.LocalDateTime
 
 /** Layar Detail Event (User): info event, lineup, kategori tiket beserta status penjualan, dan rating (FR-14). */
@@ -100,43 +95,6 @@ private fun EventDetailBody(event: Event, modifier: Modifier) {
             }
         }
     }
-}
-
-/** Kartu kategori tiket. Tombol Beli ditambahkan bersama fitur pemesanan tiket. */
-@Composable
-private fun TicketCategoryCard(category: TicketCategory) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    category.namaKategori,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-                SalesStatusBadge(category.statusPenjualan)
-            }
-            Text(
-                Formatters.rupiah(category.harga),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            category.deskripsi?.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium)
-            }
-            Text(category.salesInfo(), style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-/** Keterangan singkat sesuai status penjualan. */
-private fun TicketCategory.salesInfo(): String = when (statusPenjualan) {
-    SalesStatus.DIJUAL ->
-        "Sisa $sisaKuota tiket · maks. $maksPerPesanan per pesanan · dijual hingga ${Formatters.eventDateTime(akhirJual)}"
-    SalesStatus.BELUM_DIJUAL -> "Penjualan dibuka ${Formatters.eventDateTime(mulaiJual)}"
-    SalesStatus.HABIS -> "Kuota tiket sudah habis terjual."
-    SalesStatus.DITUTUP -> "Penjualan tiket kategori ini sudah ditutup."
 }
 
 @Preview(showBackground = true, heightDp = 1400)

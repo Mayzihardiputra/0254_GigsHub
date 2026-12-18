@@ -29,7 +29,7 @@ sealed interface Route {
     /** Kelola Event milik Organizer (FR-13, FR-17). */
     @Serializable data object ManageEvents : Route
 
-    /** Detail event milik Organizer: tab Info dan Lineup; nama properti = ManageEventDetailViewModel.ARG_ID_EVENT. */
+    /** Detail event milik Organizer: tab Info, Lineup, dan Tiket; nama properti = ManageEventDetailViewModel.ARG_ID_EVENT. */
     @Serializable data class ManageEventDetail(val idEvent: Long) : Route
 
     /** Formulir Tambah Event (FR-11). */
@@ -43,6 +43,12 @@ sealed interface Route {
 
     /** Formulir Ubah/Hapus Lineup (FR-22, FR-23). */
     @Serializable data class EditLineup(val idEvent: Long, val idLineup: Long) : Route
+
+    /** Formulir Tambah Kategori Tiket (FR-25); nama properti = TicketCategoryFormViewModel.ARG_*. */
+    @Serializable data class CreateTicketCategory(val idEvent: Long) : Route
+
+    /** Formulir Ubah/Hapus Kategori Tiket (FR-28, FR-29). */
+    @Serializable data class EditTicketCategory(val idEvent: Long, val idKategoriTiket: Long) : Route
 
     companion object {
         /** Halaman awal sesuai peran (RBAC). */

@@ -46,17 +46,20 @@ import com.example.gigshub.di.AppViewModelProvider
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.domain.model.Lineup
+import com.example.gigshub.domain.model.SalesStatus
 import com.example.gigshub.feature.event.components.EventInfoSection
 import com.example.gigshub.feature.event.components.LineupRow
+import com.example.gigshub.feature.event.components.TicketCategoryCard
 import com.example.gigshub.feature.event.list.EventSearchField
+import com.example.gigshub.feature.event.list.FilterChipRow
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
-private enum class DetailTab(val title: String) { INFO("Info"), LINEUP("Lineup") }
+private enum class DetailTab(val title: String) { INFO("Info"), LINEUP("Lineup"), TIKET("Tiket") }
 
 /**
- * Detail event milik Organizer: tab Info (tombol Ubah membuka formulir event) dan tab Lineup
- * (cari, tambah, ubah, hapus lineup; FR-19 s.d. FR-24).
+ * Detail event milik Organizer: tab Info (tombol Ubah membuka formulir event), tab Lineup
+ * (FR-19 s.d. FR-24), dan tab Tiket (kategori tiket, FR-25 s.d. FR-31).
  */
 @Composable
 fun ManageEventDetailScreen(
@@ -64,6 +67,8 @@ fun ManageEventDetailScreen(
     onEditEvent: (idEvent: Long) -> Unit,
     onAddLineup: (idEvent: Long) -> Unit,
     onEditLineup: (idEvent: Long, idLineup: Long) -> Unit,
+    onAddTicket: (idEvent: Long) -> Unit,
+    onEditTicket: (idEvent: Long, idKategoriTiket: Long) -> Unit,
     /** Pesan dari formulir event/lineup; data dimuat ulang lalu pesan ditampilkan. */
     resultMessage: String?,
     onResultMessageShown: () -> Unit,
@@ -90,8 +95,13 @@ fun ManageEventDetailScreen(
         onAddLineup = { onAddLineup(viewModel.idEvent) },
         onLineupClick = { idLineup -> onEditLineup(viewModel.idEvent, idLineup) },
         onLineupQueryChange = viewModel::onLineupQueryChange,
+        onAddTicket = { onAddTicket(viewModel.idEvent) },
+        onTicketClick = { idKategori -> onEditTicket(viewModel.idEvent, idKategori) },
+        onTicketQueryChange = viewModel::onTicketQueryChange,
+        onTicketStatusChange = viewModel::onTicketStatusChange,
         onRetryEvent = viewModel::loadEvent,
         onRetryLineups = viewModel::reloadLineups,
+        onRetryTickets = viewModel::reloadTickets,
     )
 }
 
@@ -105,8 +115,13 @@ private fun ManageEventDetailContent(
     onAddLineup: () -> Unit,
     onLineupClick: (Long) -> Unit,
     onLineupQueryChange: (String) -> Unit,
+    onAddTicket: () -> Unit,
+    onTicketClick: (Long) -> Unit,
+    onTicketQueryChange: (String) -> Unit,
+    onTicketStatusChange: (SalesStatus?) -> Unit,
     onRetryEvent: () -> Unit,
     onRetryLineups: () -> Unit,
+    onRetryTickets: () -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(DetailTab.INFO.ordinal) }
     val tab = DetailTab.entries[selectedTab]
@@ -122,8 +137,10 @@ private fun ManageEventDetailContent(
             )
         },
         floatingActionButton = {
-            if (tab == DetailTab.LINEUP) {
-                ExtendedFloatingActionButton(onClick = onAddLineup) { Text("+ Tambah Lineup") }
+            when (tab) {
+                DetailTab.LINEUP -> ExtendedFloatingActionButton(onClick = onAddLineup) { Text("+ Tambah Lineup") }
+                DetailTab.TIKET -> ExtendedFloatingActionButton(onClick = onAddTicket) { Text("+ Tambah Tiket") }
+                DetailTab.INFO -> Unit
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -142,20 +159,22 @@ private fun ManageEventDetailContent(
                 when (tab) {
                     DetailTab.INFO -> InfoTab(uiState.event, onRetryEvent)
                     DetailTab.LINEUP -> LineupTab(uiState, onLineupQueryChange, onLineupClick, onRetryLineups)
+                    DetailTab.TIKET -> TicketTab(uiState, onTicketQueryChange, onTicketStatusChange, onTicketClick, onRetryTickets)
                 }
             }
         }
     }
 }
 
-/** Label tab Lineup menampilkan jumlah lineup bila sudah dimuat tanpa kata kunci, mis. "Lineup (3)". */
+/** Label tab menampilkan jumlah data bila sudah dimuat tanpa kata kunci/filter, mis. "Lineup (3)". */
 private fun DetailTab.tabLabel(uiState: ManageEventDetailUiState): String {
-    val lineups = uiState.lineups
-    return if (this == DetailTab.LINEUP && lineups is LoadState.Ready && uiState.lineupQuery.isBlank()) {
-        "$title (${lineups.data.size})"
-    } else {
-        title
+    val count = when (this) {
+        DetailTab.INFO -> null
+        DetailTab.LINEUP -> (uiState.lineups as? LoadState.Ready)?.data?.size?.takeIf { uiState.lineupQuery.isBlank() }
+        DetailTab.TIKET -> (uiState.tickets as? LoadState.Ready)?.data?.size
+            ?.takeIf { uiState.ticketQuery.isBlank() && uiState.ticketStatus == null }
     }
+    return if (count != null) "$title ($count)" else title
 }
 
 @Composable
@@ -207,6 +226,59 @@ private fun LineupTab(
 }
 
 @Composable
+private fun TicketTab(
+    uiState: ManageEventDetailUiState,
+    onQueryChange: (String) -> Unit,
+    onStatusChange: (SalesStatus?) -> Unit,
+    onTicketClick: (Long) -> Unit,
+    onRetry: () -> Unit,
+) {
+    Column(Modifier.fillMaxSize().padding(top = 12.dp)) {
+        EventSearchField(
+            query = uiState.ticketQuery,
+            onQueryChange = onQueryChange,
+            placeholder = "Cari nama kategori",
+        )
+        FilterChipRow(
+            allLabel = "Semua",
+            options = SalesStatus.entries,
+            selected = uiState.ticketStatus,
+            onSelect = onStatusChange,
+            label = { it.label },
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Box(Modifier.weight(1f)) {
+            when (val tickets = uiState.tickets) {
+                LoadState.Loading -> LoadingView()
+                is LoadState.Error -> ErrorView(tickets.message, onRetry)
+                is LoadState.Ready ->
+                    if (tickets.data.isEmpty()) {
+                        if (uiState.ticketQuery.isNotBlank() || uiState.ticketStatus != null) {
+                            EmptyView("Kategori tidak ditemukan", "Coba kata kunci atau status penjualan lain.")
+                        } else {
+                            EmptyView("Belum ada kategori tiket", "Tekan \"Tambah Tiket\" agar penonton dapat membeli tiket.")
+                        }
+                    } else {
+                        LazyColumn(
+                            // Ruang bawah ekstra agar kartu terakhir tidak tertutup tombol Tambah Tiket.
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(tickets.data, key = { it.idKategoriTiket }) { category ->
+                                TicketCategoryCard(
+                                    category = category,
+                                    forOrganizer = true,
+                                    onClick = { onTicketClick(category.idKategoriTiket) },
+                                )
+                            }
+                        }
+                    }
+            }
+        }
+    }
+}
+
+@Composable
 private fun LineupList(lineups: List<Lineup>, onLineupClick: (Long) -> Unit) {
     LazyColumn(
         // Ruang bawah ekstra agar kartu terakhir tidak tertutup tombol Tambah Lineup.
@@ -247,7 +319,8 @@ private fun ManageEventDetailPreview() {
             uiState = ManageEventDetailUiState(event = LoadState.Ready(event), lineups = LoadState.Ready(lineups)),
             snackbarHostState = remember { SnackbarHostState() },
             onBack = {}, onEditEvent = {}, onAddLineup = {}, onLineupClick = {}, onLineupQueryChange = {},
-            onRetryEvent = {}, onRetryLineups = {},
+            onAddTicket = {}, onTicketClick = {}, onTicketQueryChange = {}, onTicketStatusChange = {},
+            onRetryEvent = {}, onRetryLineups = {}, onRetryTickets = {},
         )
     }
 }
