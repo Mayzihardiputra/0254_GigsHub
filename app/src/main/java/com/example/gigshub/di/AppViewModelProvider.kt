@@ -11,6 +11,8 @@ import com.example.gigshub.core.navigation.AppViewModel
 import com.example.gigshub.feature.auth.splash.SplashViewModel
 import com.example.gigshub.feature.auth.login.LoginViewModel
 import com.example.gigshub.feature.auth.register.RegisterViewModel
+import com.example.gigshub.feature.event.catalog.CatalogViewModel
+import com.example.gigshub.feature.event.detail.EventDetailViewModel
 import com.example.gigshub.feature.event.form.EventFormViewModel
 import com.example.gigshub.feature.event.manage.ManageEventsViewModel
 import com.example.gigshub.feature.profile.ProfileViewModel
@@ -28,8 +30,10 @@ object AppViewModelProvider {
         initializer { RegisterViewModel(container().authRepository) }
         initializer { ProfileViewModel(container().authRepository) }
         initializer { ManageEventsViewModel(container().eventRepository) }
-        // createSavedStateHandle() berisi argumen rute (idEvent pada Route.EditEvent).
+        initializer { CatalogViewModel(container().eventRepository) }
+        // createSavedStateHandle() berisi argumen rute (idEvent pada Route.EditEvent / Route.EventDetail).
         initializer { EventFormViewModel(createSavedStateHandle(), container().eventRepository) }
+        initializer { EventDetailViewModel(createSavedStateHandle(), container().eventRepository) }
     }
 }
 

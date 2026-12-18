@@ -19,11 +19,11 @@ import com.example.gigshub.core.ui.theme.GigsHubTheme
 
 /**
  * Halaman utama untuk peran USER (penonton).
- * Isi daftar event, tiket, dan E-Ticket ditambahkan pada Week 6–7.
+ * Pesanan, E-Ticket, dan Ulasan ditambahkan pada Week 7.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UserHomeScreen(nama: String, onOpenProfile: () -> Unit) {
+fun UserHomeScreen(nama: String, onOpenProfile: () -> Unit, onOpenCatalog: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -45,7 +45,11 @@ fun UserHomeScreen(nama: String, onOpenProfile: () -> Unit) {
                 roleLabel = "Penonton",
                 subtitle = "Temukan konser seru dan amankan tiketmu.",
             )
-            FeatureCard("Jelajahi Event", "Lihat konser yang akan datang beserta lineup artisnya.")
+            FeatureCard(
+                "Jelajahi Event",
+                "Lihat konser yang akan datang beserta lineup artisnya.",
+                onClick = onOpenCatalog,
+            )
             FeatureCard("Pesanan Saya", "Pantau status pembelian tiket yang sudah kamu pesan.")
             FeatureCard("E-Ticket", "Simpan dan tunjukkan E-Ticket saat masuk venue, bahkan tanpa internet.")
             FeatureCard("Ulasan", "Beri rating dan ulasan untuk konser yang sudah kamu tonton.")
@@ -56,5 +60,5 @@ fun UserHomeScreen(nama: String, onOpenProfile: () -> Unit) {
 @Preview(showBackground = true)
 @Composable
 private fun UserHomePreview() {
-    GigsHubTheme { UserHomeScreen(onOpenProfile = {}, nama = "Budi Santoso") }
+    GigsHubTheme { UserHomeScreen(nama = "Budi Santoso", onOpenProfile = {}, onOpenCatalog = {}) }
 }

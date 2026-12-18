@@ -1,6 +1,7 @@
 package com.example.gigshub.data.remote.api
 
 import com.example.gigshub.data.remote.dto.ApiResponse
+import com.example.gigshub.data.remote.dto.CatalogFiltersDto
 import com.example.gigshub.data.remote.dto.EventDto
 import com.example.gigshub.data.remote.dto.EventRequest
 import com.example.gigshub.data.remote.dto.PagedDto
@@ -25,6 +26,10 @@ interface EventApi {
         @Query("kota") kota: String? = null,
         @Query("page") page: Int = 1,
     ): Response<ApiResponse<PagedDto<EventDto>>>
+
+    /** Pilihan genre dan kota yang dimiliki event PUBLISHED, untuk chip filter katalog (FR-17). */
+    @GET("events/filters")
+    suspend fun getCatalogFilters(): Response<ApiResponse<CatalogFiltersDto>>
 
     /** Seluruh event milik Organizer login pada semua status (FR-13, FR-17). */
     @GET("organizer/events")

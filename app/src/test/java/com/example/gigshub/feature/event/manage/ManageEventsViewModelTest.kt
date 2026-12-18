@@ -6,6 +6,8 @@ import com.example.gigshub.domain.model.EventForm
 import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.domain.model.PagedResult
 import com.example.gigshub.domain.repository.EventRepository
+import com.example.gigshub.feature.event.list.EventListContent
+import com.example.gigshub.feature.event.list.PagedEventListViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -62,7 +64,7 @@ class ManageEventsViewModelTest {
         viewModel.onQueryChange("j")
         viewModel.onQueryChange("ja")
         viewModel.onQueryChange("jakarta")
-        advanceTimeBy(ManageEventsViewModel.SEARCH_DEBOUNCE_MS - 100)
+        advanceTimeBy(PagedEventListViewModel.SEARCH_DEBOUNCE_MS - 100)
         runCurrent()
         assertTrue("belum boleh memanggil server sebelum 500 ms", repository.calls.isEmpty())
 
@@ -137,6 +139,7 @@ class ManageEventsViewModelTest {
         }
 
         override suspend fun getCatalog(query: String?, genre: String?, kota: String?, page: Int) = unused()
+        override suspend fun getCatalogFilters() = unused()
         override suspend fun getEvent(idEvent: Long) = unused()
         override suspend fun createEvent(form: EventForm) = unused()
         override suspend fun updateEvent(idEvent: Long, form: EventForm) = unused()

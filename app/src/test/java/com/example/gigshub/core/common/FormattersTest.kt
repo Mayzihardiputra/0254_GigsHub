@@ -19,4 +19,20 @@ class FormattersTest {
         assertEquals("Min, 20 Des 2026 · 18:00", Formatters.eventDateTime(LocalDateTime.of(2026, 12, 20, 18, 0)))
         assertEquals("Jum, 15 Jan 2027 · 09:05", Formatters.eventDateTime(LocalDateTime.of(2027, 1, 15, 9, 5)))
     }
+
+    @Test
+    fun eventSchedule_joinsTimesOnTheSameDay() {
+        val start = LocalDateTime.of(2026, 12, 20, 18, 0)
+        assertEquals("Min, 20 Des 2026 · 18:00–23:00", Formatters.eventSchedule(start, start.withHour(23)))
+        assertEquals(
+            "Min, 20 Des 2026 · 18:00 – Sen, 21 Des 2026 · 02:00",
+            Formatters.eventSchedule(start, LocalDateTime.of(2026, 12, 21, 2, 0)),
+        )
+    }
+
+    @Test
+    fun rating_usesDecimalComma() {
+        assertEquals("4,5", Formatters.rating(4.5))
+        assertEquals("5,0", Formatters.rating(5.0))
+    }
 }

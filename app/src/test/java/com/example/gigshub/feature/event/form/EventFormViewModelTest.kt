@@ -2,6 +2,7 @@ package com.example.gigshub.feature.event.form
 
 import androidx.lifecycle.SavedStateHandle
 import com.example.gigshub.core.common.Resource
+import com.example.gigshub.domain.model.CatalogFilterOptions
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.EventForm
 import com.example.gigshub.domain.model.EventStatus
@@ -189,6 +190,9 @@ class EventFormViewModelTest {
             deleteError ?: Resource.Success("Event berhasil dihapus.")
 
         override suspend fun getCatalog(query: String?, genre: String?, kota: String?, page: Int): Resource<PagedResult<Event>> =
+            throw UnsupportedOperationException()
+
+        override suspend fun getCatalogFilters(): Resource<CatalogFilterOptions> =
             throw UnsupportedOperationException()
 
         override suspend fun getMyEvents(query: String?, status: EventStatus?, page: Int): Resource<PagedResult<Event>> =

@@ -26,6 +26,7 @@ import com.example.gigshub.core.ui.theme.Success
 import com.example.gigshub.core.ui.theme.WarmMocha
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.EventStatus
+import com.example.gigshub.domain.model.SalesStatus
 import java.time.LocalDateTime
 
 /**
@@ -90,9 +91,26 @@ fun EventStatusBadge(status: EventStatus, modifier: Modifier = Modifier) {
         EventStatus.SELESAI -> CoffeeBrown
         EventStatus.DIBATALKAN -> Error
     }
+    StatusBadge(status.label, color, modifier)
+}
+
+/** Label status penjualan tiket (FR-31): Dijual (hijau), Belum Dijual (mocha), Habis (merah), Ditutup (cokelat). */
+@Composable
+fun SalesStatusBadge(status: SalesStatus, modifier: Modifier = Modifier) {
+    val color = when (status) {
+        SalesStatus.DIJUAL -> Success
+        SalesStatus.BELUM_DIJUAL -> WarmMocha
+        SalesStatus.HABIS -> Error
+        SalesStatus.DITUTUP -> CoffeeBrown
+    }
+    StatusBadge(status.label, color, modifier)
+}
+
+@Composable
+private fun StatusBadge(text: String, color: Color, modifier: Modifier) {
     Surface(modifier = modifier, shape = CircleShape, color = color, contentColor = Color.White) {
         Text(
-            status.label,
+            text,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
         )

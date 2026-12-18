@@ -25,4 +25,21 @@ object Formatters {
 
     /** 2026-12-20T18:05 -> "18:05" */
     fun time(value: LocalDateTime): String = "%02d:%02d".format(value.hour, value.minute)
+
+    /** 18:30 s.d. 19:30 -> "18:30–19:30" */
+    fun timeRange(start: LocalDateTime, end: LocalDateTime): String = "${time(start)}–${time(end)}"
+
+    /**
+     * Jadwal event. Hari yang sama -> "Min, 20 Des 2026 · 18:00–23:00";
+     * beda hari -> "Min, 20 Des 2026 · 18:00 – Sen, 21 Des 2026 · 02:00".
+     */
+    fun eventSchedule(start: LocalDateTime, end: LocalDateTime): String =
+        if (start.toLocalDate() == end.toLocalDate()) {
+            "${eventDateTime(start)}–${time(end)}"
+        } else {
+            "${eventDateTime(start)} – ${eventDateTime(end)}"
+        }
+
+    /** 4.5 -> "4,5" (desimal memakai koma) */
+    fun rating(value: Double): String = String.format(Locale.US, "%.1f", value).replace('.', ',')
 }

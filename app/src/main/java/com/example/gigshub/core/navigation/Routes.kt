@@ -20,6 +20,12 @@ sealed interface Route {
     /** Profil akun dan Logout (semua peran). */
     @Serializable data object Profile : Route
 
+    /** Katalog event untuk User (FR-13, FR-17). */
+    @Serializable data object Catalog : Route
+
+    /** Detail event untuk User (FR-14); nama properti = EventDetailViewModel.ARG_ID_EVENT. */
+    @Serializable data class EventDetail(val idEvent: Long) : Route
+
     /** Kelola Event milik Organizer (FR-13, FR-17). */
     @Serializable data object ManageEvents : Route
 

@@ -1,6 +1,7 @@
 package com.example.gigshub.domain.repository
 
 import com.example.gigshub.core.common.Resource
+import com.example.gigshub.domain.model.CatalogFilterOptions
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.EventForm
 import com.example.gigshub.domain.model.EventStatus
@@ -16,6 +17,9 @@ interface EventRepository {
         kota: String? = null,
         page: Int = 1,
     ): Resource<PagedResult<Event>>
+
+    /** Genre dan kota yang tersedia di katalog, untuk pilihan filter. */
+    suspend fun getCatalogFilters(): Resource<CatalogFilterOptions>
 
     /** Event milik Organizer login; [status] null berarti semua status. */
     suspend fun getMyEvents(

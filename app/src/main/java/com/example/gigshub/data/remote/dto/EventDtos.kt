@@ -1,6 +1,7 @@
 package com.example.gigshub.data.remote.dto
 
 import com.example.gigshub.core.common.ApiDateTime
+import com.example.gigshub.domain.model.CatalogFilterOptions
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.EventForm
 import com.example.gigshub.domain.model.EventStatus
@@ -31,6 +32,13 @@ data class EventDto(
     val organizer: OrganizerDto? = null,
     val lineups: List<LineupDto> = emptyList(),
     @SerialName("ticket_categories") val ticketCategories: List<TicketCategoryDto> = emptyList(),
+)
+
+/** Pilihan filter katalog dari GET /api/events/filters. */
+@Serializable
+data class CatalogFiltersDto(
+    val genres: List<String> = emptyList(),
+    val kota: List<String> = emptyList(),
 )
 
 @Serializable
@@ -85,6 +93,8 @@ data class EventRequest(
 )
 
 // ===== Mapper DTO -> model domain =====
+
+fun CatalogFiltersDto.toDomain(): CatalogFilterOptions = CatalogFilterOptions(genres = genres, kota = kota)
 
 fun EventDto.toDomain(): Event = Event(
     idEvent = idEvent,
