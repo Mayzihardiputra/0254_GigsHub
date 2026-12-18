@@ -104,3 +104,53 @@ Pada minggu kelima, aplikasi Android **GigsHub** mulai dihubungkan dengan backen
 **Pekerjaan yang Sedang Dipersiapkan:**
 - Pembuatan fitur CRUDS Event, Lineup, dan Kategori Tiket untuk Organizer.
 - Menampilkan daftar dan detail event pada halaman User.
+
+## WEEK 6 (14 – 20 Desember 2026)
+### Fitur CRUDS Event, Lineup, dan Kategori Tiket
+
+Pada minggu keenam, dikembangkan tiga modul utama aplikasi **GigsHub**, yaitu Event, Lineup Artis, dan Kategori Tiket. Backend REST API dilengkapi dengan endpoint CRUDS untuk ketiga modul tersebut, kemudian aplikasi Android dihubungkan sehingga Organizer dapat mengelola event miliknya, sedangkan User dapat menjelajahi katalog event yang sudah dipublikasikan.
+
+**Pengembangan Backend:**
+
+- Membuat endpoint CRUDS Event beserta pencarian (judul, venue, kota, dan nama artis), filter genre dan kota, serta paginasi.
+- Membuat endpoint daftar pilihan filter katalog (genre dan kota) dari event yang sudah dipublikasikan.
+- Membuat endpoint CRUDS Lineup dengan validasi jadwal tampil harus berada dalam waktu event dan tidak boleh bentrok pada panggung yang sama.
+- Membuat endpoint CRUDS Kategori Tiket dengan aturan nama kategori unik per event, kuota tidak boleh lebih kecil dari tiket terjual, harga terkunci bila sudah ada pesanan, dan periode penjualan tidak boleh melewati waktu mulai event.
+- Menghitung status penjualan tiket secara otomatis (Belum Dijual, Dijual, Habis, Ditutup).
+- Membatasi pengelolaan data hanya untuk Organizer pemilik event, serta menolak penghapusan event yang memiliki pesanan aktif dan kategori tiket yang sudah memiliki pesanan.
+- Memperbarui data contoh (seeder) dengan tanggal yang mengikuti waktu saat ini dan menambahkan beberapa event demo.
+- Menambahkan feature test sehingga total 47 test backend berhasil dijalankan.
+
+**Pengembangan Android – Organizer:**
+
+- Membuat halaman Kelola Event yang menampilkan daftar event milik Organizer dengan pencarian, filter status (Draf, Dipublikasikan, Selesai, Dibatalkan), dan pemuatan halaman berikutnya secara otomatis.
+- Membuat formulir Tambah dan Ubah Event dengan pemilih tanggal dan waktu, validasi input, serta Hapus Event dengan dialog konfirmasi.
+- Membuat halaman Detail Event Organizer dengan tiga tab: Info, Lineup, dan Tiket.
+- Tab Lineup: mencari, menambah, mengubah, dan menghapus lineup artis. Formulir otomatis mengisi urutan tampil, panggung, dan jam selesai agar pengisian lebih cepat.
+- Tab Tiket: mencari dan memfilter kategori tiket berdasarkan status penjualan, menambah, mengubah, menghapus, serta mengaktifkan atau menonaktifkan penjualan kategori tiket.
+- Menampilkan pesan hasil (Snackbar) setelah data berhasil disimpan atau dihapus, dan memuat ulang daftar secara otomatis.
+- Menghubungkan menu Kelola Event, Lineup Artis, dan Kategori Tiket pada Dashboard Organizer.
+
+**Pengembangan Android – User:**
+
+- Membuat halaman Jelajahi Event (katalog) dengan pencarian dan filter genre serta kota.
+- Membuat halaman Detail Event yang menampilkan poster, jadwal, venue, lineup artis, dan kategori tiket beserta status penjualannya.
+
+**Pengujian:**
+
+- Menambahkan unit test untuk validasi formulir, ViewModel, dan pemetaan data, sehingga total 68 unit test Android berhasil dijalankan.
+- Menguji seluruh alur Organizer dan User pada Android Emulator dengan backend yang berjalan di Laragon.
+
+**Teknologi yang Digunakan:**
+- Kotlin dan Jetpack Compose (Material 3)
+- Navigation Compose (type-safe navigation)
+- Retrofit, OkHttp, dan Kotlin Serialization
+- Kotlin Coroutines dan StateFlow
+- Coil (gambar poster)
+- JUnit dan kotlinx-coroutines-test
+- Laravel REST API (JWT) dan PHPUnit
+
+**Pekerjaan yang Sedang Dipersiapkan:**
+- Pemesanan tiket dan simulasi pembayaran untuk User.
+- E-Ticket dan check-in tiket oleh Organizer.
+- Fitur ulasan event.
