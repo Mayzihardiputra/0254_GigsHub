@@ -23,6 +23,12 @@ sealed interface Route {
     /** Kelola Event milik Organizer (FR-13, FR-17). */
     @Serializable data object ManageEvents : Route
 
+    /** Formulir Tambah Event (FR-11). */
+    @Serializable data object CreateEvent : Route
+
+    /** Formulir Ubah/Hapus Event (FR-15, FR-16); nama properti = EventFormViewModel.ARG_ID_EVENT. */
+    @Serializable data class EditEvent(val idEvent: Long) : Route
+
     companion object {
         /** Halaman awal sesuai peran (RBAC). */
         fun homeFor(role: UserRole): Route = when (role) {

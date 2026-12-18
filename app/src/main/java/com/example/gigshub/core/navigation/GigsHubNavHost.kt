@@ -19,6 +19,7 @@ import com.example.gigshub.feature.auth.login.LoginScreen
 import com.example.gigshub.feature.auth.register.RegisterScreen
 import com.example.gigshub.feature.auth.splash.SplashDestination
 import com.example.gigshub.feature.auth.splash.SplashScreen
+import com.example.gigshub.feature.event.form.EventFormScreen
 import com.example.gigshub.feature.event.manage.ManageEventsScreen
 import com.example.gigshub.feature.home.OrganizerDashboardScreen
 import com.example.gigshub.feature.home.UserHomeScreen
@@ -26,6 +27,9 @@ import com.example.gigshub.feature.profile.ProfileScreen
 
 /** Kunci untuk mengirim pesan satu kali ke layar Login (mis. setelah registrasi / sesi berakhir). */
 private const val KEY_LOGIN_MESSAGE = "login_message"
+
+/** Kunci untuk mengirim pesan hasil simpan/hapus event dari formulir ke Kelola Event. */
+private const val KEY_EVENT_MESSAGE = "event_message"
 
 @Composable
 fun GigsHubNavHost(
@@ -107,8 +111,33 @@ fun GigsHubNavHost(
             )
         }
 
-        composable<Route.ManageEvents> {
-            ManageEventsScreen(onBack = dropUnlessResumed { navController.popBackStack() })
+        composable<Route.ManageEvents> { backStackEntry ->
+            val savedState = backStackEntry.savedStateHandle
+            val resultMessage by savedState
+                .getStateFlow<String?>(KEY_EVENT_MESSAGE, null)
+                .collectAsStateWithLifecycle()
+
+            ManageEventsScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onCreateEvent = dropUnlessResumed { navController.navigate(Route.CreateEvent) },
+                onEditEvent = { id -> navController.navigate(Route.EditEvent(id)) { launchSingleTop = true } },
+                resultMessage = resultMessage,
+                onResultMessageShown = { savedState[KEY_EVENT_MESSAGE] = null },
+            )
+        }
+
+        composable<Route.CreateEvent> {
+            EventFormScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onFinished = { message -> navController.finishEventForm(message) },
+            )
+        }
+
+        composable<Route.EditEvent> {
+            EventFormScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onFinished = { message -> navController.finishEventForm(message) },
+            )
         }
 
         composable<Route.Profile> {
@@ -120,6 +149,12 @@ fun GigsHubNavHost(
             )
         }
     }
+}
+
+/** Kembali dari formulir event ke Kelola Event sambil mengirim pesan hasil (daftar dimuat ulang). */
+private fun NavController.finishEventForm(message: String) {
+    previousBackStackEntry?.savedStateHandle?.set(KEY_EVENT_MESSAGE, message)
+    popBackStack()
 }
 
 private fun NavController.openProfile() {

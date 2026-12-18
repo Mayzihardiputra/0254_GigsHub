@@ -2,6 +2,7 @@ package com.example.gigshub.di
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -10,6 +11,7 @@ import com.example.gigshub.core.navigation.AppViewModel
 import com.example.gigshub.feature.auth.splash.SplashViewModel
 import com.example.gigshub.feature.auth.login.LoginViewModel
 import com.example.gigshub.feature.auth.register.RegisterViewModel
+import com.example.gigshub.feature.event.form.EventFormViewModel
 import com.example.gigshub.feature.event.manage.ManageEventsViewModel
 import com.example.gigshub.feature.profile.ProfileViewModel
 
@@ -26,6 +28,8 @@ object AppViewModelProvider {
         initializer { RegisterViewModel(container().authRepository) }
         initializer { ProfileViewModel(container().authRepository) }
         initializer { ManageEventsViewModel(container().eventRepository) }
+        // createSavedStateHandle() berisi argumen rute (idEvent pada Route.EditEvent).
+        initializer { EventFormViewModel(createSavedStateHandle(), container().eventRepository) }
     }
 }
 

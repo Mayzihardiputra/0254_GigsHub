@@ -19,10 +19,13 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -31,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -48,19 +52,39 @@ import com.example.gigshub.di.AppViewModelProvider
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.feature.event.components.EventCard
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 /** Layar Kelola Event (Organizer): Read + Search + filter status (FR-13, FR-17, FR-18). */
 @Composable
 fun ManageEventsScreen(
     onBack: () -> Unit,
+    onCreateEvent: () -> Unit,
+    onEditEvent: (idEvent: Long) -> Unit,
+    /** Pesan dari formulir (mis. "Event berhasil dihapus."); daftar dimuat ulang lalu pesan ditampilkan. */
+    resultMessage: String?,
+    onResultMessageShown: () -> Unit,
     viewModel: ManageEventsViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(resultMessage) {
+        if (resultMessage != null) {
+            viewModel.reload()
+            // Snackbar dijalankan di scope terpisah: menghapus pesan memicu ulang efek ini dan akan membatalkannya.
+            scope.launch { snackbarHostState.showSnackbar(resultMessage) }
+            onResultMessageShown()
+        }
+    }
 
     ManageEventsContent(
         uiState = uiState,
+        snackbarHostState = snackbarHostState,
         onBack = onBack,
+        onCreateEvent = onCreateEvent,
+        onEventClick = onEditEvent,
         onQueryChange = viewModel::onQueryChange,
         onStatusFilterChange = viewModel::onStatusFilterChange,
         onRetry = viewModel::reload,
@@ -72,7 +96,10 @@ fun ManageEventsScreen(
 @Composable
 private fun ManageEventsContent(
     uiState: ManageEventsUiState,
+    snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
+    onCreateEvent: () -> Unit,
+    onEventClick: (Long) -> Unit,
     onQueryChange: (String) -> Unit,
     onStatusFilterChange: (EventStatus?) -> Unit,
     onRetry: () -> Unit,
@@ -87,6 +114,10 @@ private fun ManageEventsContent(
                 navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
             )
         },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(onClick = onCreateEvent) { Text("+ Tambah Event") }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding).fillMaxSize()) {
             OutlinedTextField(
@@ -115,10 +146,10 @@ private fun ManageEventsContent(
                             if (uiState.isFiltering) {
                                 EmptyView("Event tidak ditemukan", "Coba kata kunci atau filter status lain.")
                             } else {
-                                EmptyView("Belum ada event", "Event konser yang kamu buat akan muncul di sini.")
+                                EmptyView("Belum ada event", "Tekan \"Tambah Event\" untuk membuat event pertamamu.")
                             }
                         } else {
-                            EventList(content = content, onLoadMore = onLoadMore)
+                            EventList(content = content, onEventClick = onEventClick, onLoadMore = onLoadMore)
                         }
                 }
             }
@@ -144,13 +175,14 @@ private fun StatusFilterRow(selected: EventStatus?, onSelect: (EventStatus?) -> 
 }
 
 @Composable
-private fun EventList(content: EventListContent.Content, onLoadMore: () -> Unit) {
+private fun EventList(content: EventListContent.Content, onEventClick: (Long) -> Unit, onLoadMore: () -> Unit) {
     val listState = rememberLazyListState()
     LoadMoreWhenAtEnd(listState, enabled = content.canLoadMore && content.loadMoreError == null, onLoadMore)
 
     LazyColumn(
         state = listState,
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        // Ruang bawah ekstra agar kartu terakhir tidak tertutup tombol Tambah Event.
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
@@ -160,7 +192,9 @@ private fun EventList(content: EventListContent.Content, onLoadMore: () -> Unit)
                 fontWeight = FontWeight.Bold,
             )
         }
-        items(content.events, key = { it.idEvent }) { event -> EventCard(event = event) }
+        items(content.events, key = { it.idEvent }) { event ->
+            EventCard(event = event, onClick = { onEventClick(event.idEvent) })
+        }
 
         if (content.isLoadingMore) {
             item {
@@ -212,7 +246,9 @@ private fun ManageEventsPreview() {
                     canLoadMore = false,
                 ),
             ),
-            onBack = {}, onQueryChange = {}, onStatusFilterChange = {}, onRetry = {}, onLoadMore = {},
+            snackbarHostState = remember { SnackbarHostState() },
+            onBack = {}, onCreateEvent = {}, onEventClick = {},
+            onQueryChange = {}, onStatusFilterChange = {}, onRetry = {}, onLoadMore = {},
         )
     }
 }
