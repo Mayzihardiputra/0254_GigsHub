@@ -23,7 +23,7 @@ import com.example.gigshub.core.ui.theme.GigsHubTheme
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrganizerDashboardScreen(nama: String, onOpenProfile: () -> Unit) {
+fun OrganizerDashboardScreen(nama: String, onOpenProfile: () -> Unit, onOpenManageEvents: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -45,7 +45,11 @@ fun OrganizerDashboardScreen(nama: String, onOpenProfile: () -> Unit) {
                 roleLabel = "Penyelenggara",
                 subtitle = "Kelola event konser dan pantau penjualan tiket.",
             )
-            FeatureCard("Kelola Event", "Buat, ubah, publikasikan, dan hapus event konser.")
+            FeatureCard(
+                "Kelola Event",
+                "Buat, ubah, publikasikan, dan hapus event konser.",
+                onClick = onOpenManageEvents,
+            )
             FeatureCard("Lineup Artis", "Atur daftar artis dan jadwal tampil tiap event.")
             FeatureCard("Kategori Tiket", "Atur harga, kuota, dan periode penjualan tiket.")
             FeatureCard("Pesanan & Check-in", "Lihat pesanan masuk dan validasi E-Ticket di pintu masuk.")
@@ -56,5 +60,5 @@ fun OrganizerDashboardScreen(nama: String, onOpenProfile: () -> Unit) {
 @Preview(showBackground = true)
 @Composable
 private fun OrganizerDashboardPreview() {
-    GigsHubTheme { OrganizerDashboardScreen(onOpenProfile = {}, nama = "Organizer GigsHub") }
+    GigsHubTheme { OrganizerDashboardScreen(nama = "Organizer GigsHub", onOpenProfile = {}, onOpenManageEvents = {}) }
 }

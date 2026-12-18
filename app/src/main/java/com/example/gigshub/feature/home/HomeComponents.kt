@@ -43,20 +43,28 @@ internal fun GreetingCard(nama: String, roleLabel: String, subtitle: String) {
     }
 }
 
-/** Kartu menu fitur; fitur yang belum dibuat ditandai "Segera hadir". */
+/**
+ * Kartu menu fitur. Kartu dengan [onClick] bisa ditekan untuk membuka fiturnya;
+ * kartu tanpa [onClick] adalah fitur yang belum dibuat dan ditandai "Segera hadir".
+ */
 @Composable
-internal fun FeatureCard(title: String, description: String, comingSoon: Boolean = true) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+internal fun FeatureCard(title: String, description: String, onClick: (() -> Unit)? = null) {
+    val body: @Composable () -> Unit = {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(description, style = MaterialTheme.typography.bodyMedium)
-            if (comingSoon) {
-                Text(
-                    "Segera hadir",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                )
-            }
+            Text(
+                if (onClick != null) "Buka" else "Segera hadir",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = if (onClick != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+            )
         }
+    }
+
+    if (onClick != null) {
+        Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) { body() }
+    } else {
+        Card(modifier = Modifier.fillMaxWidth()) { body() }
     }
 }

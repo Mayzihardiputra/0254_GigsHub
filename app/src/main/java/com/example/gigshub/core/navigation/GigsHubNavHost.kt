@@ -19,6 +19,7 @@ import com.example.gigshub.feature.auth.login.LoginScreen
 import com.example.gigshub.feature.auth.register.RegisterScreen
 import com.example.gigshub.feature.auth.splash.SplashDestination
 import com.example.gigshub.feature.auth.splash.SplashScreen
+import com.example.gigshub.feature.event.manage.ManageEventsScreen
 import com.example.gigshub.feature.home.OrganizerDashboardScreen
 import com.example.gigshub.feature.home.UserHomeScreen
 import com.example.gigshub.feature.profile.ProfileScreen
@@ -99,7 +100,15 @@ fun GigsHubNavHost(
         }
 
         composable<Route.OrganizerDashboard> {
-            OrganizerDashboardScreen(nama = nama, onOpenProfile = { navController.openProfile() })
+            OrganizerDashboardScreen(
+                nama = nama,
+                onOpenProfile = { navController.openProfile() },
+                onOpenManageEvents = { navController.navigate(Route.ManageEvents) { launchSingleTop = true } },
+            )
+        }
+
+        composable<Route.ManageEvents> {
+            ManageEventsScreen(onBack = dropUnlessResumed { navController.popBackStack() })
         }
 
         composable<Route.Profile> {

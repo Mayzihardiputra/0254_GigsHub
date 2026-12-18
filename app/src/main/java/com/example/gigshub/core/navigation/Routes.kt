@@ -20,6 +20,9 @@ sealed interface Route {
     /** Profil akun dan Logout (semua peran). */
     @Serializable data object Profile : Route
 
+    /** Kelola Event milik Organizer (FR-13, FR-17). */
+    @Serializable data object ManageEvents : Route
+
     companion object {
         /** Halaman awal sesuai peran (RBAC). */
         fun homeFor(role: UserRole): Route = when (role) {

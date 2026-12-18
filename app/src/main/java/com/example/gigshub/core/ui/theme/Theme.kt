@@ -27,6 +27,13 @@ private val GigsHubColorScheme = lightColorScheme(
     surfaceVariant = SurfaceVariant,
     onSurfaceVariant = TextSecondary,
 
+    // Dipakai Card, Dialog, dan menu; tanpa ini Material 3 memakai abu-ungu bawaan.
+    surfaceContainerLowest = Ivory,
+    surfaceContainerLow = Ivory,
+    surfaceContainer = CreamBeige,
+    surfaceContainerHigh = CreamBeige,
+    surfaceContainerHighest = CreamBeige,
+
     error = Error,
     onError = Ivory
 )

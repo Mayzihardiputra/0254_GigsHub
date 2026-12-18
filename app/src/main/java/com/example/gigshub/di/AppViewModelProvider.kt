@@ -10,6 +10,7 @@ import com.example.gigshub.core.navigation.AppViewModel
 import com.example.gigshub.feature.auth.splash.SplashViewModel
 import com.example.gigshub.feature.auth.login.LoginViewModel
 import com.example.gigshub.feature.auth.register.RegisterViewModel
+import com.example.gigshub.feature.event.manage.ManageEventsViewModel
 import com.example.gigshub.feature.profile.ProfileViewModel
 
 /**
@@ -24,6 +25,7 @@ object AppViewModelProvider {
         initializer { LoginViewModel(container().authRepository) }
         initializer { RegisterViewModel(container().authRepository) }
         initializer { ProfileViewModel(container().authRepository) }
+        initializer { ManageEventsViewModel(container().eventRepository) }
     }
 }
 
