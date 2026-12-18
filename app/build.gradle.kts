@@ -14,7 +14,8 @@ android {
 
     defaultConfig {
         applicationId = "com.example.gigshub"
-        minSdk = 24
+        // SRS NFR-21: Android API 26 ke atas (dibutuhkan juga oleh java.time untuk tanggal event).
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
