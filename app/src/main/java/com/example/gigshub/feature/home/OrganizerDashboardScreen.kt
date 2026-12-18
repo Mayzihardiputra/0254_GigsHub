@@ -50,7 +50,11 @@ fun OrganizerDashboardScreen(nama: String, onOpenProfile: () -> Unit, onOpenMana
                 "Buat, ubah, publikasikan, dan hapus event konser.",
                 onClick = onOpenManageEvents,
             )
-            FeatureCard("Lineup Artis", "Atur daftar artis dan jadwal tampil tiap event.")
+            FeatureCard(
+                "Lineup Artis",
+                "Atur daftar artis dan jadwal tampil: pilih event di Kelola Event, lalu buka tab Lineup.",
+                onClick = onOpenManageEvents,
+            )
             FeatureCard("Kategori Tiket", "Atur harga, kuota, dan periode penjualan tiket.")
             FeatureCard("Pesanan & Check-in", "Lihat pesanan masuk dan validasi E-Ticket di pintu masuk.")
         }

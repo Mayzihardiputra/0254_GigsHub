@@ -88,7 +88,11 @@ data class EventRequest(
     @SerialName("alamat_venue") val alamatVenue: String,
     @SerialName("tanggal_mulai") val tanggalMulai: String,
     @SerialName("tanggal_selesai") val tanggalSelesai: String,
-    @SerialName("poster_url") val posterUrl: String? = null,
+    /**
+     * Poster kosong dikirim sebagai "" (bukan null): null tidak ikut terkirim karena explicitNulls = false,
+     * sehingga poster lama tidak terhapus saat Ubah. Laravel mengubah "" menjadi null.
+     */
+    @SerialName("poster_url") val posterUrl: String,
     val status: String,
 )
 
@@ -156,6 +160,6 @@ fun EventForm.toRequest(): EventRequest = EventRequest(
     alamatVenue = alamatVenue.trim(),
     tanggalMulai = ApiDateTime.format(tanggalMulai),
     tanggalSelesai = ApiDateTime.format(tanggalSelesai),
-    posterUrl = posterUrl?.trim()?.ifBlank { null },
+    posterUrl = posterUrl?.trim().orEmpty(),
     status = status.name,
 )

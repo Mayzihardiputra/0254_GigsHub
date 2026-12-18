@@ -38,15 +38,25 @@ import java.time.LocalDateTime
 fun ManageEventsScreen(
     onBack: () -> Unit,
     onCreateEvent: () -> Unit,
-    onEditEvent: (idEvent: Long) -> Unit,
+    onOpenEvent: (idEvent: Long) -> Unit,
     /** Pesan dari formulir (mis. "Event berhasil dihapus."); daftar dimuat ulang lalu pesan ditampilkan. */
     resultMessage: String?,
     onResultMessageShown: () -> Unit,
+    /** true bila ada event yang diubah dari layar lain; daftar dimuat ulang tanpa Snackbar. */
+    reloadRequested: Boolean = false,
+    onReloadHandled: () -> Unit = {},
     viewModel: ManageEventsViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(reloadRequested) {
+        if (reloadRequested) {
+            viewModel.reload()
+            onReloadHandled()
+        }
+    }
 
     LaunchedEffect(resultMessage) {
         if (resultMessage != null) {
@@ -62,7 +72,7 @@ fun ManageEventsScreen(
         snackbarHostState = snackbarHostState,
         onBack = onBack,
         onCreateEvent = onCreateEvent,
-        onEventClick = onEditEvent,
+        onEventClick = onOpenEvent,
         onQueryChange = viewModel::onQueryChange,
         onStatusFilterChange = viewModel::onStatusFilterChange,
         onRetry = viewModel::reload,

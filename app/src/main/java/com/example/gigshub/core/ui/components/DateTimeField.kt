@@ -41,6 +41,8 @@ fun DateTimeField(
     modifier: Modifier = Modifier,
     error: String? = null,
     enabled: Boolean = true,
+    /** Tanggal dan jam awal pada pemilih ketika [value] masih kosong (mis. tanggal event untuk lineup). */
+    defaultDateTime: LocalDateTime? = null,
 ) {
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var pickedDateEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -61,7 +63,8 @@ fun DateTimeField(
         // Lapisan transparan di atas kolom agar seluruh area kolom bisa ditekan.
         // Diberi deskripsi supaya pembaca layar (TalkBack) tetap tahu isi kolom ini.
         if (enabled) {
-            val description = "$label: " + (value?.let(Formatters::eventDateTime) ?: "belum dipilih")
+            val description = "$label: " + (value?.let(Formatters::eventDateTime) ?: "belum dipilih") +
+                (error?.let { ". $it" } ?: "")
             Box(
                 Modifier
                     .matchParentSize()
@@ -73,7 +76,7 @@ fun DateTimeField(
 
     if (showDatePicker) {
         val dateState = rememberDatePickerState(
-            initialSelectedDateMillis = (value ?: LocalDateTime.now().plusDays(1))
+            initialSelectedDateMillis = (value ?: defaultDateTime ?: LocalDateTime.now().plusDays(1))
                 .toLocalDate().atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
         )
         DatePickerDialog(
@@ -97,8 +100,8 @@ fun DateTimeField(
 
     pickedDateEpochDay?.let { epochDay ->
         val timeState = rememberTimePickerState(
-            initialHour = value?.hour ?: 19,
-            initialMinute = value?.minute ?: 0,
+            initialHour = (value ?: defaultDateTime)?.hour ?: 19,
+            initialMinute = (value ?: defaultDateTime)?.minute ?: 0,
             is24Hour = true,
         )
         AlertDialog(

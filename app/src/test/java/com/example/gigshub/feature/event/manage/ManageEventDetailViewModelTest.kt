@@ -1,0 +1,132 @@
+package com.example.gigshub.feature.event.manage
+
+import androidx.lifecycle.SavedStateHandle
+import com.example.gigshub.core.common.LoadState
+import com.example.gigshub.core.common.Resource
+import com.example.gigshub.domain.model.CatalogFilterOptions
+import com.example.gigshub.domain.model.Event
+import com.example.gigshub.domain.model.EventForm
+import com.example.gigshub.domain.model.EventStatus
+import com.example.gigshub.domain.model.Lineup
+import com.example.gigshub.domain.model.LineupForm
+import com.example.gigshub.domain.model.PagedResult
+import com.example.gigshub.domain.repository.EventRepository
+import com.example.gigshub.domain.repository.LineupRepository
+import com.example.gigshub.feature.event.list.PagedEventListViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.time.LocalDateTime
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ManageEventDetailViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+    private lateinit var lineups: FakeLineupRepository
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+        lineups = FakeLineupRepository()
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun createViewModel() = ManageEventDetailViewModel(
+        SavedStateHandle(mapOf(ManageEventDetailViewModel.ARG_ID_EVENT to 1L)),
+        FakeEventRepository(),
+        lineups,
+    )
+
+    @Test
+    fun start_loadsEventAndLineups() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.event is LoadState.Ready)
+        assertEquals(1, (state.lineups as LoadState.Ready).data.size)
+        assertEquals(listOf(""), lineups.queries)
+    }
+
+    @Test
+    fun lineupSearch_isDebounced_andReloadRepeatsLastQuery() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        lineups.queries.clear()
+
+        viewModel.onLineupQueryChange("s")
+        viewModel.onLineupQueryChange("seri")
+        advanceTimeBy(PagedEventListViewModel.SEARCH_DEBOUNCE_MS - 100)
+        assertTrue("belum boleh memanggil server sebelum 500 ms", lineups.queries.isEmpty())
+
+        advanceUntilIdle()
+        assertEquals(listOf("seri"), lineups.queries)
+
+        viewModel.reload()
+        advanceUntilIdle()
+        assertEquals(listOf("seri", "seri"), lineups.queries)
+    }
+
+    @Test
+    fun lineupError_isShownSeparatelyFromEventInfo() = runTest(dispatcher) {
+        lineups.error = "Tidak dapat terhubung ke server."
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.event is LoadState.Ready)
+        assertEquals(LoadState.Error("Tidak dapat terhubung ke server."), state.lineups)
+    }
+
+    // ===== Fake =====
+
+    private class FakeLineupRepository : LineupRepository {
+        val queries = mutableListOf<String?>()
+        var error: String? = null
+
+        override suspend fun getLineups(idEvent: Long, query: String?): Resource<List<Lineup>> {
+            queries += query
+            error?.let { return Resource.Error(it) }
+            val start = LocalDateTime.of(2027, 1, 8, 21, 0)
+            return Resource.Success(listOf(Lineup(3, idEvent, "Seringai", "Metal", "Main Stage", start, start.plusHours(1), 3, null)))
+        }
+
+        override suspend fun createLineup(idEvent: Long, form: LineupForm): Resource<Lineup> = throw UnsupportedOperationException()
+        override suspend fun updateLineup(idLineup: Long, form: LineupForm): Resource<Lineup> = throw UnsupportedOperationException()
+        override suspend fun deleteLineup(idLineup: Long): Resource<String> = throw UnsupportedOperationException()
+    }
+
+    private class FakeEventRepository : EventRepository {
+        override suspend fun getEvent(idEvent: Long): Resource<Event> = Resource.Success(
+            Event(
+                idEvent = idEvent, idOrganizer = 1, judul = "Jakarta Rock Night", deskripsi = "", genre = "Rock",
+                namaVenue = "Istora Senayan", kota = "Jakarta", alamatVenue = "",
+                tanggalMulai = LocalDateTime.of(2027, 1, 8, 18, 0), tanggalSelesai = LocalDateTime.of(2027, 1, 8, 23, 0),
+                posterUrl = null, status = EventStatus.PUBLISHED, hargaMulai = null, ratingRataRata = null, jumlahUlasan = 0,
+            )
+        )
+
+        override suspend fun getCatalog(query: String?, genre: String?, kota: String?, page: Int): Resource<PagedResult<Event>> = unused()
+        override suspend fun getCatalogFilters(): Resource<CatalogFilterOptions> = unused()
+        override suspend fun getMyEvents(query: String?, status: EventStatus?, page: Int): Resource<PagedResult<Event>> = unused()
+        override suspend fun createEvent(form: EventForm): Resource<Event> = unused()
+        override suspend fun updateEvent(idEvent: Long, form: EventForm): Resource<Event> = unused()
+        override suspend fun deleteEvent(idEvent: Long): Resource<String> = unused()
+
+        private fun unused(): Nothing = throw UnsupportedOperationException()
+    }
+}

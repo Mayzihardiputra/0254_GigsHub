@@ -153,6 +153,7 @@ class EventFormViewModelTest {
         advanceUntilIdle()
 
         assertEquals("Event berhasil dihapus.", viewModel.uiState.value.finishedMessage)
+        assertTrue(viewModel.uiState.value.wasDeleted)
     }
 
     // ===== Fake =====

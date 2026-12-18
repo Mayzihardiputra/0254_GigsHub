@@ -10,18 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -37,7 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -45,7 +39,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.gigshub.core.ui.components.ConfirmDeleteDialog
 import com.example.gigshub.core.ui.components.DateTimeField
+import com.example.gigshub.core.ui.components.DeleteButton
+import com.example.gigshub.core.ui.components.FormSectionTitle
 import com.example.gigshub.core.ui.components.ErrorView
 import com.example.gigshub.core.ui.components.GigsHubTextField
 import com.example.gigshub.core.ui.components.LoadingButton
@@ -59,14 +56,14 @@ import java.time.LocalDateTime
 @Composable
 fun EventFormScreen(
     onBack: () -> Unit,
-    /** Simpan/hapus berhasil: kembali ke Kelola Event sambil membawa pesan untuk Snackbar. */
-    onFinished: (message: String) -> Unit,
+    /** Simpan/hapus berhasil: kembali sambil membawa pesan untuk Snackbar; [deleted] = event telah dihapus. */
+    onFinished: (message: String, deleted: Boolean) -> Unit,
     viewModel: EventFormViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(uiState.finishedMessage) {
-        uiState.finishedMessage?.let(onFinished)
+        uiState.finishedMessage?.let { onFinished(it, uiState.wasDeleted) }
     }
 
     EventFormContent(
@@ -134,25 +131,15 @@ private fun EventFormContent(
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Hapus event ini?") },
-            text = {
-                Text(
-                    "Event \"${uiState.input.judul}\" akan dihapus dari daftar dan katalog. " +
-                        "Event yang masih memiliki pesanan aktif tidak dapat dihapus."
-                )
+        ConfirmDeleteDialog(
+            title = "Hapus event ini?",
+            message = "Event \"${uiState.input.judul}\" akan dihapus dari daftar dan katalog. " +
+                "Event yang masih memiliki pesanan aktif tidak dapat dihapus.",
+            onConfirm = {
+                showDeleteDialog = false
+                onDelete()
             },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteDialog = false
-                        onDelete()
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Hapus") }
-            },
-            dismissButton = { TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") } },
+            onDismiss = { showDeleteDialog = false },
         )
     }
 }
@@ -193,7 +180,7 @@ private fun FormFields(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        SectionTitle("Informasi Event")
+        FormSectionTitle("Informasi Event")
         TextInput(EventField.JUDUL, "Judul event", input.judul, "Contoh: Jakarta Rock Night 2027")
         OutlinedTextField(
             value = input.deskripsi,
@@ -210,12 +197,12 @@ private fun FormFields(
         TextInput(EventField.GENRE, "Genre", input.genre, "Contoh: Rock, Pop, Jazz")
         TextInput(EventField.POSTER_URL, "URL poster (opsional)", input.posterUrl, "https://...", KeyboardType.Uri)
 
-        SectionTitle("Lokasi")
+        FormSectionTitle("Lokasi")
         TextInput(EventField.NAMA_VENUE, "Nama venue", input.namaVenue, "Contoh: Istora Senayan")
         TextInput(EventField.KOTA, "Kota", input.kota, "Contoh: Jakarta")
         TextInput(EventField.ALAMAT_VENUE, "Alamat venue", input.alamatVenue)
 
-        SectionTitle("Jadwal")
+        FormSectionTitle("Jadwal")
         DateTimeField(
             label = "Tanggal & jam mulai",
             value = input.tanggalMulai,
@@ -231,7 +218,7 @@ private fun FormFields(
             enabled = enabled,
         )
 
-        SectionTitle("Status")
+        FormSectionTitle("Status")
         StatusSelector(uiState, onStatusChange, enabled)
 
         Spacer(Modifier.height(8.dp))
@@ -239,18 +226,7 @@ private fun FormFields(
 
         if (uiState.isEdit) {
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            OutlinedButton(
-                onClick = onDeleteClick,
-                enabled = enabled,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) {
-                if (uiState.isDeleting) {
-                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
-                } else {
-                    Text("Hapus Event")
-                }
-            }
+            DeleteButton("Hapus Event", isDeleting = uiState.isDeleting, enabled = enabled, onClick = onDeleteClick)
         }
     }
 }
@@ -281,17 +257,6 @@ private fun StatusSelector(uiState: EventFormUiState, onStatusChange: (EventStat
     uiState.errors[EventField.STATUS]?.let {
         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 8.dp),
-    )
 }
 
 @Preview(showBackground = true, heightDp = 1400)

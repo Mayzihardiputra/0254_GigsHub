@@ -89,7 +89,8 @@ class EventDtoMappingTest {
         assertTrue(encoded.contains("\"judul\":\"Bandung Jazz\""))
         assertTrue(encoded.contains("\"tanggal_mulai\":\"2027-01-15 19:00:00\""))
         assertTrue(encoded.contains("\"status\":\"DRAFT\""))
-        assertFalse("poster kosong tidak dikirim", encoded.contains("poster_url"))
+        // Dikirim "" agar poster lama terhapus saat Ubah; backend mengubahnya menjadi null.
+        assertTrue("poster kosong dikirim sebagai string kosong", encoded.contains("\"poster_url\":\"\""))
     }
 
     @Test

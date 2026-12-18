@@ -14,7 +14,9 @@ import com.example.gigshub.feature.auth.register.RegisterViewModel
 import com.example.gigshub.feature.event.catalog.CatalogViewModel
 import com.example.gigshub.feature.event.detail.EventDetailViewModel
 import com.example.gigshub.feature.event.form.EventFormViewModel
+import com.example.gigshub.feature.event.manage.ManageEventDetailViewModel
 import com.example.gigshub.feature.event.manage.ManageEventsViewModel
+import com.example.gigshub.feature.lineup.form.LineupFormViewModel
 import com.example.gigshub.feature.profile.ProfileViewModel
 
 /**
@@ -31,9 +33,15 @@ object AppViewModelProvider {
         initializer { ProfileViewModel(container().authRepository) }
         initializer { ManageEventsViewModel(container().eventRepository) }
         initializer { CatalogViewModel(container().eventRepository) }
-        // createSavedStateHandle() berisi argumen rute (idEvent pada Route.EditEvent / Route.EventDetail).
+        // createSavedStateHandle() berisi argumen rute, mis. idEvent dan idLineup.
         initializer { EventFormViewModel(createSavedStateHandle(), container().eventRepository) }
         initializer { EventDetailViewModel(createSavedStateHandle(), container().eventRepository) }
+        initializer {
+            ManageEventDetailViewModel(createSavedStateHandle(), container().eventRepository, container().lineupRepository)
+        }
+        initializer {
+            LineupFormViewModel(createSavedStateHandle(), container().eventRepository, container().lineupRepository)
+        }
     }
 }
 

@@ -14,3 +14,14 @@ data class Lineup(
     val urutanTampil: Int,
     val deskripsi: String?,
 )
+
+/** Data formulir Tambah/Ubah Lineup yang dikirim ke backend (FR-19, FR-22). */
+data class LineupForm(
+    val namaArtis: String,
+    val genre: String,
+    val panggung: String,
+    val waktuMulai: LocalDateTime,
+    val waktuSelesai: LocalDateTime,
+    val urutanTampil: Int,
+    val deskripsi: String?,
+)

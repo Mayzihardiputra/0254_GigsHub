@@ -31,6 +31,8 @@ data class EventFormUiState(
     val message: String? = null,
     /** Terisi setelah simpan/hapus berhasil; layar kembali ke Kelola Event dengan pesan ini. */
     val finishedMessage: String? = null,
+    /** true bila selesai karena event dihapus: layar detail event tidak lagi bisa dibuka. */
+    val wasDeleted: Boolean = false,
 ) {
     val isBusy: Boolean get() = isSaving || isDeleting
 }
@@ -137,7 +139,7 @@ class EventFormViewModel(
         viewModelScope.launch {
             _uiState.update {
                 when (val result = eventRepository.deleteEvent(id)) {
-                    is Resource.Success -> it.copy(isDeleting = false, finishedMessage = result.data)
+                    is Resource.Success -> it.copy(isDeleting = false, finishedMessage = result.data, wasDeleted = true)
                     // 409: event memiliki pesanan aktif; pesan backend menyarankan status DIBATALKAN.
                     is Resource.Error -> it.copy(isDeleting = false, message = result.message)
                 }

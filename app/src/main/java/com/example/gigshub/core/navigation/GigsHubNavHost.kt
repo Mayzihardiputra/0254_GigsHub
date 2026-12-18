@@ -22,16 +22,21 @@ import com.example.gigshub.feature.auth.splash.SplashScreen
 import com.example.gigshub.feature.event.catalog.CatalogScreen
 import com.example.gigshub.feature.event.detail.EventDetailScreen
 import com.example.gigshub.feature.event.form.EventFormScreen
+import com.example.gigshub.feature.event.manage.ManageEventDetailScreen
 import com.example.gigshub.feature.event.manage.ManageEventsScreen
 import com.example.gigshub.feature.home.OrganizerDashboardScreen
+import com.example.gigshub.feature.lineup.form.LineupFormScreen
 import com.example.gigshub.feature.home.UserHomeScreen
 import com.example.gigshub.feature.profile.ProfileScreen
 
 /** Kunci untuk mengirim pesan satu kali ke layar Login (mis. setelah registrasi / sesi berakhir). */
 private const val KEY_LOGIN_MESSAGE = "login_message"
 
-/** Kunci untuk mengirim pesan hasil simpan/hapus event dari formulir ke Kelola Event. */
+/** Kunci untuk mengirim pesan hasil simpan/hapus dari formulir event/lineup ke layar sebelumnya. */
 private const val KEY_EVENT_MESSAGE = "event_message"
+
+/** Penanda untuk Kelola Event agar memuat ulang daftar karena event diubah dari layar detail. */
+private const val KEY_EVENTS_CHANGED = "events_changed"
 
 @Composable
 fun GigsHubNavHost(
@@ -134,10 +139,34 @@ fun GigsHubNavHost(
                 .getStateFlow<String?>(KEY_EVENT_MESSAGE, null)
                 .collectAsStateWithLifecycle()
 
+            val eventsChanged by savedState
+                .getStateFlow(KEY_EVENTS_CHANGED, false)
+                .collectAsStateWithLifecycle()
+
             ManageEventsScreen(
                 onBack = dropUnlessResumed { navController.popBackStack() },
+                reloadRequested = eventsChanged,
+                onReloadHandled = { savedState[KEY_EVENTS_CHANGED] = false },
                 onCreateEvent = dropUnlessResumed { navController.navigate(Route.CreateEvent) },
+                onOpenEvent = { id -> navController.navigate(Route.ManageEventDetail(id)) { launchSingleTop = true } },
+                resultMessage = resultMessage,
+                onResultMessageShown = { savedState[KEY_EVENT_MESSAGE] = null },
+            )
+        }
+
+        composable<Route.ManageEventDetail> { backStackEntry ->
+            val savedState = backStackEntry.savedStateHandle
+            val resultMessage by savedState
+                .getStateFlow<String?>(KEY_EVENT_MESSAGE, null)
+                .collectAsStateWithLifecycle()
+
+            ManageEventDetailScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
                 onEditEvent = { id -> navController.navigate(Route.EditEvent(id)) { launchSingleTop = true } },
+                onAddLineup = { id -> navController.navigate(Route.CreateLineup(id)) { launchSingleTop = true } },
+                onEditLineup = { idEvent, idLineup ->
+                    navController.navigate(Route.EditLineup(idEvent, idLineup)) { launchSingleTop = true }
+                },
                 resultMessage = resultMessage,
                 onResultMessageShown = { savedState[KEY_EVENT_MESSAGE] = null },
             )
@@ -146,14 +175,37 @@ fun GigsHubNavHost(
         composable<Route.CreateEvent> {
             EventFormScreen(
                 onBack = dropUnlessResumed { navController.popBackStack() },
-                onFinished = { message -> navController.finishEventForm(message) },
+                onFinished = { message, _ -> navController.finishWithMessage(message) },
             )
         }
 
         composable<Route.EditEvent> {
             EventFormScreen(
                 onBack = dropUnlessResumed { navController.popBackStack() },
-                onFinished = { message -> navController.finishEventForm(message) },
+                onFinished = { message, deleted ->
+                    // Event terhapus: detail event tidak bisa dibuka lagi, jadi langsung kembali ke Kelola Event.
+                    if (deleted) {
+                        navController.returnToManageEvents(message)
+                    } else {
+                        // Judul/status di Kelola Event ikut diperbarui saat Organizer kembali ke sana.
+                        navController.markEventsChanged()
+                        navController.finishWithMessage(message)
+                    }
+                },
+            )
+        }
+
+        composable<Route.CreateLineup> {
+            LineupFormScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onFinished = { message -> navController.finishWithMessage(message) },
+            )
+        }
+
+        composable<Route.EditLineup> {
+            LineupFormScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onFinished = { message -> navController.finishWithMessage(message) },
             )
         }
 
@@ -168,10 +220,27 @@ fun GigsHubNavHost(
     }
 }
 
-/** Kembali dari formulir event ke Kelola Event sambil mengirim pesan hasil (daftar dimuat ulang). */
-private fun NavController.finishEventForm(message: String) {
+/** Kembali dari formulir ke layar sebelumnya sambil mengirim pesan hasil (layar tersebut memuat ulang datanya). */
+private fun NavController.finishWithMessage(message: String) {
     previousBackStackEntry?.savedStateHandle?.set(KEY_EVENT_MESSAGE, message)
     popBackStack()
+}
+
+/** Meminta Kelola Event (bila ada di back stack) memuat ulang daftarnya. */
+private fun NavController.markEventsChanged() {
+    runCatching { getBackStackEntry<Route.ManageEvents>() }.getOrNull()
+        ?.savedStateHandle?.set(KEY_EVENTS_CHANGED, true)
+}
+
+/** Kembali langsung ke Kelola Event (melewati detail event) sambil mengirim pesan hasil. */
+private fun NavController.returnToManageEvents(message: String) {
+    val manageEvents = runCatching { getBackStackEntry<Route.ManageEvents>() }.getOrNull()
+    if (manageEvents == null) {
+        finishWithMessage(message)
+        return
+    }
+    manageEvents.savedStateHandle[KEY_EVENT_MESSAGE] = message
+    popBackStack<Route.ManageEvents>(inclusive = false)
 }
 
 private fun NavController.openProfile() {

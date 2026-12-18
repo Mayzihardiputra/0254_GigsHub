@@ -29,11 +29,20 @@ sealed interface Route {
     /** Kelola Event milik Organizer (FR-13, FR-17). */
     @Serializable data object ManageEvents : Route
 
+    /** Detail event milik Organizer: tab Info dan Lineup; nama properti = ManageEventDetailViewModel.ARG_ID_EVENT. */
+    @Serializable data class ManageEventDetail(val idEvent: Long) : Route
+
     /** Formulir Tambah Event (FR-11). */
     @Serializable data object CreateEvent : Route
 
     /** Formulir Ubah/Hapus Event (FR-15, FR-16); nama properti = EventFormViewModel.ARG_ID_EVENT. */
     @Serializable data class EditEvent(val idEvent: Long) : Route
+
+    /** Formulir Tambah Lineup (FR-19); nama properti = LineupFormViewModel.ARG_*. */
+    @Serializable data class CreateLineup(val idEvent: Long) : Route
+
+    /** Formulir Ubah/Hapus Lineup (FR-22, FR-23). */
+    @Serializable data class EditLineup(val idEvent: Long, val idLineup: Long) : Route
 
     companion object {
         /** Halaman awal sesuai peran (RBAC). */
