@@ -154,3 +154,53 @@ Pada minggu keenam, dikembangkan tiga modul utama aplikasi **GigsHub**, yaitu Ev
 - Pemesanan tiket dan simulasi pembayaran untuk User.
 - E-Ticket dan check-in tiket oleh Organizer.
 - Fitur ulasan event.
+
+## WEEK 7 (21 – 27 Desember 2026)
+### Pemesanan Tiket, E-Ticket Offline, Check-in, dan Ulasan
+
+Pada minggu ketujuh, dikembangkan dua modul terakhir aplikasi **GigsHub**, yaitu Pemesanan Tiket dan Ulasan. User dapat memesan tiket, membayar secara simulasi, menampilkan E-Ticket tanpa koneksi internet, dan menulis ulasan setelah konser dimulai. Organizer dapat memantau pesanan, melakukan check-in E-Ticket, dan membaca ulasan penonton. Dengan selesainya minggu ini, seluruh modul fitur utama pada SRS sudah tersedia di aplikasi.
+
+**Pengembangan Backend:**
+
+- Membuat endpoint pemesanan tiket dengan penguncian kuota di dalam transaksi database, sehingga jumlah tiket terjual tidak melebihi kuota meskipun beberapa User memesan bersamaan.
+- Membuat endpoint pembayaran simulasi yang menerbitkan kode E-Ticket, serta pembatalan pesanan yang belum dibayar.
+- Mengubah pesanan yang melewati batas pembayaran 30 menit menjadi Kedaluwarsa secara otomatis dan mengembalikan kuotanya.
+- Membuat endpoint riwayat pesanan dengan pencarian, filter status, paginasi, dan penghapusan pesanan yang batal atau kedaluwarsa dari riwayat.
+- Membuat endpoint daftar pesanan per event, check-in E-Ticket, dan ringkasan penjualan untuk Organizer.
+- Membuat endpoint CRUDS Ulasan dengan aturan satu ulasan per event, hanya untuk pemilik tiket yang sudah lunas, dan hanya setelah event dimulai.
+- Menambahkan feature test sehingga total 92 test backend berhasil dijalankan.
+
+**Pengembangan Android – User:**
+
+- Membuat halaman Pesan Tiket dengan pemilihan jumlah tiket sesuai batas per pesanan dan sisa kuota, serta total harga yang dihitung otomatis.
+- Membuat halaman Detail Pesanan dengan hitung mundur batas pembayaran, pembayaran simulasi, dan pembatalan pesanan.
+- Membuat halaman Pesanan Saya dengan pencarian, filter status, dan hapus pesanan dari riwayat.
+- Menampilkan E-Ticket dalam bentuk QR Code dan menyimpannya di penyimpanan internal perangkat, sehingga tetap dapat dibuka tanpa internet melalui menu E-Ticket Offline.
+- Menambahkan tab Ulasan pada Detail Event yang menampilkan rata-rata rating dan daftar ulasan, beserta pencarian dan filter bintang.
+- Membuat formulir tulis dan ubah ulasan, hapus ulasan dengan dialog konfirmasi, serta halaman Ulasan Saya.
+
+**Pengembangan Android – Organizer:**
+
+- Menambahkan tab Pesanan pada Detail Event yang menampilkan ringkasan penjualan dan daftar pesanan, beserta pencarian, filter status pesanan, dan filter status check-in.
+- Membuat fitur check-in dengan memasukkan kode E-Ticket. E-Ticket yang sudah dipakai atau milik event lain ditolak.
+- Menambahkan tab Ulasan pada Detail Event untuk membaca dan mencari ulasan penonton.
+- Menampilkan ringkasan jumlah event, tiket terjual, pendapatan, dan tiket yang sudah check-in pada Dashboard Organizer.
+
+**Pengujian:**
+
+- Menambahkan unit test untuk pesanan, E-Ticket, check-in, dan ulasan, sehingga total 136 unit test Android berhasil dijalankan.
+- Menguji alur pemesanan, pembayaran, check-in, dan ulasan pada Android Emulator, termasuk membuka E-Ticket dalam mode pesawat.
+
+**Teknologi yang Digunakan:**
+- Kotlin dan Jetpack Compose (Material 3)
+- Retrofit, OkHttp, dan Kotlin Serialization
+- Kotlin Coroutines dan StateFlow
+- ZXing Core (pembuatan QR Code)
+- Penyimpanan internal perangkat (file E-Ticket)
+- JUnit dan kotlinx-coroutines-test
+- Laravel REST API (JWT) dan PHPUnit
+
+**Pekerjaan yang Sedang Dipersiapkan:**
+- Merapikan tampilan aplikasi agar konsisten dengan tema Coffee Aesthetic.
+- Pengujian akhir dan perbaikan bug.
+- Persiapan presentasi proyek akhir.
