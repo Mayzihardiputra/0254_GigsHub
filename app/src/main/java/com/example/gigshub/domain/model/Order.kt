@@ -73,6 +73,12 @@ data class OrderSummary(
     val tiketCheckIn: Int,
 )
 
+/** Ringkasan seluruh event milik Organizer untuk Dasbor. */
+data class OrganizerSummary(
+    val jumlahEvent: Int,
+    val orders: OrderSummary,
+)
+
 /** Satu halaman pesanan event beserta ringkasannya, untuk Organizer. */
 data class EventOrders(
     val page: PagedResult<Order>,

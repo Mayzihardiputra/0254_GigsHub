@@ -5,6 +5,7 @@ import com.example.gigshub.domain.model.CheckInStatus
 import com.example.gigshub.domain.model.EventOrders
 import com.example.gigshub.domain.model.Order
 import com.example.gigshub.domain.model.OrderStatus
+import com.example.gigshub.domain.model.OrganizerSummary
 import com.example.gigshub.domain.model.PagedResult
 
 /** Kontrak fitur Ticket Order Management (CRUDS); ViewModel hanya mengenal interface ini. */
@@ -32,6 +33,9 @@ interface OrderRepository {
     suspend fun deleteOrder(idOrder: Long): Resource<String>
 
     // ===== Organizer =====
+
+    /** Ringkasan seluruh event milik Organizer login untuk Dasbor. */
+    suspend fun getOrganizerSummary(): Resource<OrganizerSummary>
 
     /** Pesanan suatu event; [query] mencari kode order atau nama pemesan. */
     suspend fun getEventOrders(

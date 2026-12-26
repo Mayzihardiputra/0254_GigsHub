@@ -8,6 +8,7 @@ import com.example.gigshub.domain.model.Order
 import com.example.gigshub.domain.model.OrderEvent
 import com.example.gigshub.domain.model.OrderStatus
 import com.example.gigshub.domain.model.OrderSummary
+import com.example.gigshub.domain.model.OrganizerSummary
 import com.example.gigshub.domain.model.PagedResult
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -69,6 +70,15 @@ data class OrderSummaryDto(
     @SerialName("tiket_checkin") val tiketCheckIn: Int,
 )
 
+/** Data GET /api/organizer/summary untuk Dasbor Organizer. */
+@Serializable
+data class OrganizerSummaryDto(
+    @SerialName("jumlah_event") val jumlahEvent: Int,
+    @SerialName("tiket_terjual") val tiketTerjual: Int,
+    val pendapatan: Double,
+    @SerialName("tiket_checkin") val tiketCheckIn: Int,
+)
+
 /** Body POST /api/orders (FR-32). */
 @Serializable
 data class CreateOrderRequest(
@@ -117,6 +127,9 @@ fun OrderEventDto.toDomain(): OrderEvent = OrderEvent(
     posterUrl = posterUrl,
     status = EventStatus.from(status),
 )
+
+fun OrganizerSummaryDto.toDomain(): OrganizerSummary =
+    OrganizerSummary(jumlahEvent, OrderSummary(tiketTerjual, pendapatan, tiketCheckIn))
 
 fun EventOrdersDto.toDomain(): EventOrders = EventOrders(
     page = PagedResult(items.map(OrderDto::toDomain), currentPage, lastPage, total),

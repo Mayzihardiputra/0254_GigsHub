@@ -15,7 +15,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -50,16 +50,17 @@ import com.example.gigshub.domain.model.SalesStatus
 import com.example.gigshub.feature.event.components.EventInfoSection
 import com.example.gigshub.feature.event.components.LineupRow
 import com.example.gigshub.feature.event.components.TicketCategoryCard
+import com.example.gigshub.feature.order.manage.EventOrdersTab
 import com.example.gigshub.core.ui.list.SearchField
 import com.example.gigshub.core.ui.list.FilterChipRow
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
-private enum class DetailTab(val title: String) { INFO("Info"), LINEUP("Lineup"), TIKET("Tiket") }
+private enum class DetailTab(val title: String) { INFO("Info"), LINEUP("Lineup"), TIKET("Tiket"), PESANAN("Pesanan") }
 
 /**
  * Detail event milik Organizer: tab Info (tombol Ubah membuka formulir event), tab Lineup
- * (FR-19 s.d. FR-24), dan tab Tiket (kategori tiket, FR-25 s.d. FR-31).
+ * (FR-19 s.d. FR-24), tab Tiket (kategori tiket, FR-25 s.d. FR-31), dan tab Pesanan ([EventOrdersTab]).
  */
 @Composable
 fun ManageEventDetailScreen(
@@ -102,6 +103,7 @@ fun ManageEventDetailScreen(
         onRetryEvent = viewModel::loadEvent,
         onRetryLineups = viewModel::reloadLineups,
         onRetryTickets = viewModel::reloadTickets,
+        ordersTab = { EventOrdersTab() },
     )
 }
 
@@ -122,6 +124,8 @@ private fun ManageEventDetailContent(
     onRetryEvent: () -> Unit,
     onRetryLineups: () -> Unit,
     onRetryTickets: () -> Unit,
+    /** Tab Pesanan punya ViewModel dan tombol Check-in sendiri, sehingga datanya baru dimuat saat tab dibuka. */
+    ordersTab: @Composable () -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(DetailTab.INFO.ordinal) }
     val tab = DetailTab.entries[selectedTab]
@@ -140,13 +144,13 @@ private fun ManageEventDetailContent(
             when (tab) {
                 DetailTab.LINEUP -> ExtendedFloatingActionButton(onClick = onAddLineup) { Text("+ Tambah Lineup") }
                 DetailTab.TIKET -> ExtendedFloatingActionButton(onClick = onAddTicket) { Text("+ Tambah Tiket") }
-                DetailTab.INFO -> Unit
+                DetailTab.INFO, DetailTab.PESANAN -> Unit
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding).fillMaxSize()) {
-            PrimaryTabRow(selectedTabIndex = selectedTab) {
+            PrimaryScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 0.dp) {
                 DetailTab.entries.forEach { item ->
                     Tab(
                         selected = tab == item,
@@ -160,6 +164,7 @@ private fun ManageEventDetailContent(
                     DetailTab.INFO -> InfoTab(uiState.event, onRetryEvent)
                     DetailTab.LINEUP -> LineupTab(uiState, onLineupQueryChange, onLineupClick, onRetryLineups)
                     DetailTab.TIKET -> TicketTab(uiState, onTicketQueryChange, onTicketStatusChange, onTicketClick, onRetryTickets)
+                    DetailTab.PESANAN -> ordersTab()
                 }
             }
         }
@@ -169,7 +174,7 @@ private fun ManageEventDetailContent(
 /** Label tab menampilkan jumlah data bila sudah dimuat tanpa kata kunci/filter, mis. "Lineup (3)". */
 private fun DetailTab.tabLabel(uiState: ManageEventDetailUiState): String {
     val count = when (this) {
-        DetailTab.INFO -> null
+        DetailTab.INFO, DetailTab.PESANAN -> null
         DetailTab.LINEUP -> (uiState.lineups as? LoadState.Ready)?.data?.size?.takeIf { uiState.lineupQuery.isBlank() }
         DetailTab.TIKET -> (uiState.tickets as? LoadState.Ready)?.data?.size
             ?.takeIf { uiState.ticketQuery.isBlank() && uiState.ticketStatus == null }
@@ -320,7 +325,7 @@ private fun ManageEventDetailPreview() {
             snackbarHostState = remember { SnackbarHostState() },
             onBack = {}, onEditEvent = {}, onAddLineup = {}, onLineupClick = {}, onLineupQueryChange = {},
             onAddTicket = {}, onTicketClick = {}, onTicketQueryChange = {}, onTicketStatusChange = {},
-            onRetryEvent = {}, onRetryLineups = {}, onRetryTickets = {},
+            onRetryEvent = {}, onRetryLineups = {}, onRetryTickets = {}, ordersTab = {},
         )
     }
 }

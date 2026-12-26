@@ -5,6 +5,7 @@ import com.example.gigshub.data.remote.dto.CheckInRequest
 import com.example.gigshub.data.remote.dto.CreateOrderRequest
 import com.example.gigshub.data.remote.dto.EventOrdersDto
 import com.example.gigshub.data.remote.dto.OrderDto
+import com.example.gigshub.data.remote.dto.OrganizerSummaryDto
 import com.example.gigshub.data.remote.dto.PagedDto
 import kotlinx.serialization.json.JsonElement
 import retrofit2.Response
@@ -49,6 +50,10 @@ interface OrderApi {
     suspend fun deleteOrder(@Path("id") id: Long): Response<ApiResponse<JsonElement>>
 
     // ===== Organizer =====
+
+    /** Jumlah event dan ringkasan penjualan seluruh event milik Organizer login. */
+    @GET("organizer/summary")
+    suspend fun getOrganizerSummary(): Response<ApiResponse<OrganizerSummaryDto>>
 
     /** Pesanan pada event milik Organizer beserta ringkasannya (FR-34, FR-41). */
     @GET("organizer/events/{idEvent}/orders")

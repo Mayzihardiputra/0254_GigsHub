@@ -8,11 +8,13 @@ import com.example.gigshub.data.remote.dto.CheckInRequest
 import com.example.gigshub.data.remote.dto.CreateOrderRequest
 import com.example.gigshub.data.remote.dto.EventOrdersDto
 import com.example.gigshub.data.remote.dto.OrderDto
+import com.example.gigshub.data.remote.dto.OrganizerSummaryDto
 import com.example.gigshub.data.remote.dto.toDomain
 import com.example.gigshub.domain.model.CheckInStatus
 import com.example.gigshub.domain.model.EventOrders
 import com.example.gigshub.domain.model.Order
 import com.example.gigshub.domain.model.OrderStatus
+import com.example.gigshub.domain.model.OrganizerSummary
 import com.example.gigshub.domain.model.PagedResult
 import com.example.gigshub.domain.repository.OrderRepository
 
@@ -42,6 +44,9 @@ class OrderRepositoryImpl(
             is Resource.Success -> Resource.Success("Pesanan dihapus dari riwayat.")
             is Resource.Error -> result
         }
+
+    override suspend fun getOrganizerSummary(): Resource<OrganizerSummary> =
+        safeApiCall { api.getOrganizerSummary() }.mapData(OrganizerSummaryDto::toDomain)
 
     override suspend fun getEventOrders(
         idEvent: Long,

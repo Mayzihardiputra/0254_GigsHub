@@ -7,6 +7,7 @@ import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.domain.model.Order
 import com.example.gigshub.domain.model.OrderStatus
 import com.example.gigshub.domain.model.OrderSummary
+import com.example.gigshub.domain.model.OrganizerSummary
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -110,6 +111,16 @@ class OrderRepositoryImplTest {
         assertEquals("GET /api/organizer/events/1/orders?q=budi&status=LUNAS&status_checkin=BELUM&page=1", backend.lastCall)
         assertEquals("Budi Santoso", result.page.items.single().namaPemesan)
         assertEquals(OrderSummary(tiketTerjual = 5, pendapatan = 3_750_000.0, tiketCheckIn = 2), result.summary)
+    }
+
+    @Test
+    fun organizerSummary_isParsed() = runTest {
+        backend.body = success("{\"jumlah_event\":2,\"tiket_terjual\":5,\"pendapatan\":500000,\"tiket_checkin\":2}")
+
+        val summary = repository.getOrganizerSummary().data()
+
+        assertEquals("GET /api/organizer/summary", backend.lastCall)
+        assertEquals(OrganizerSummary(jumlahEvent = 2, orders = OrderSummary(5, 500_000.0, 2)), summary)
     }
 
     @Test

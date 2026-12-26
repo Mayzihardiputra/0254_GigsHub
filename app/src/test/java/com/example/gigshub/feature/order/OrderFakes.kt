@@ -11,6 +11,8 @@ import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.domain.model.Order
 import com.example.gigshub.domain.model.OrderEvent
 import com.example.gigshub.domain.model.OrderStatus
+import com.example.gigshub.domain.model.OrderSummary
+import com.example.gigshub.domain.model.OrganizerSummary
 import com.example.gigshub.domain.model.PagedResult
 import com.example.gigshub.domain.model.SalesStatus
 import com.example.gigshub.domain.model.SavedETicket
@@ -110,8 +112,42 @@ class FakeOrderRepository : OrderRepository {
 
     override suspend fun getEventOrders(
         idEvent: Long, query: String?, status: OrderStatus?, statusCheckIn: CheckInStatus?, page: Int,
-    ): Resource<EventOrders> = unused()
-    override suspend fun checkIn(idEvent: Long, kodeETicket: String): Resource<Order> = unused()
+    ): Resource<EventOrders> {
+        eventOrderRequests += listOf(idEvent, query, status, statusCheckIn, page)
+        delay(100)
+        eventOrdersError?.let { return it }
+        val matches = eventOrders.filter {
+            (status == null || it.status == status) && (statusCheckIn == null || it.statusCheckIn == statusCheckIn)
+        }
+        val summary = OrderSummary(
+            tiketTerjual = eventOrders.sumOf { it.jumlahTiket },
+            pendapatan = eventOrders.sumOf { it.totalHarga },
+            tiketCheckIn = eventOrders.filter { it.statusCheckIn == CheckInStatus.SUDAH }.sumOf { it.jumlahTiket },
+        )
+        return Resource.Success(EventOrders(PagedResult(matches, 1, 1, matches.size), summary))
+    }
+
+    /** Pesanan pada event di "server"; check-in mengubah pesanan dengan kode yang sama. */
+    var eventOrders: List<Order> = emptyList()
+    var eventOrdersError: Resource.Error? = null
+    var checkInError: Resource.Error? = null
+    val eventOrderRequests = mutableListOf<List<Any?>>()
+    val checkIns = mutableListOf<Pair<Long, String>>()
+
+    override suspend fun checkIn(idEvent: Long, kodeETicket: String): Resource<Order> {
+        checkIns += idEvent to kodeETicket
+        delay(100)
+        checkInError?.let { return it }
+        eventOrders = eventOrders.map { if (it.kodeETicket == kodeETicket) it.copy(statusCheckIn = CheckInStatus.SUDAH) else it }
+        return Resource.Success(eventOrders.first { it.kodeETicket == kodeETicket })
+    }
+
+    var organizerSummary: Resource<OrganizerSummary> = Resource.Success(OrganizerSummary(2, OrderSummary(5, 500_000.0, 2)))
+
+    override suspend fun getOrganizerSummary(): Resource<OrganizerSummary> {
+        delay(100)
+        return organizerSummary
+    }
 }
 
 /** Penyimpanan E-Ticket di memori. */
