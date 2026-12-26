@@ -26,10 +26,11 @@ import com.example.gigshub.core.ui.theme.GigsHubTheme
 import com.example.gigshub.di.AppViewModelProvider
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.EventStatus
+import com.example.gigshub.feature.event.list.EVENT_SEARCH_PLACEHOLDER
 import com.example.gigshub.feature.event.list.EventListBody
-import com.example.gigshub.feature.event.list.EventListContent
-import com.example.gigshub.feature.event.list.EventSearchField
-import com.example.gigshub.feature.event.list.FilterChipRow
+import com.example.gigshub.core.ui.list.PagedListContent
+import com.example.gigshub.core.ui.list.SearchField
+import com.example.gigshub.core.ui.list.FilterChipRow
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
@@ -106,7 +107,7 @@ private fun ManageEventsContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding).fillMaxSize()) {
-            EventSearchField(query = uiState.query, onQueryChange = onQueryChange)
+            SearchField(uiState.query, onQueryChange, placeholder = EVENT_SEARCH_PLACEHOLDER)
 
             FilterChipRow(
                 allLabel = "Semua",
@@ -150,8 +151,8 @@ private fun ManageEventsPreview() {
         ManageEventsContent(
             uiState = ManageEventsUiState(
                 filter = null,
-                content = EventListContent.Content(
-                    events = listOf(sample, sample.copy(idEvent = 2, judul = "Bandung Jazz Evening", status = EventStatus.DRAFT, hargaMulai = null)),
+                content = PagedListContent.Content(
+                    items = listOf(sample, sample.copy(idEvent = 2, judul = "Bandung Jazz Evening", status = EventStatus.DRAFT, hargaMulai = null)),
                     total = 2,
                     canLoadMore = false,
                 ),

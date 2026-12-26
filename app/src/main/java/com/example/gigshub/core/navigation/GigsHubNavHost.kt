@@ -19,6 +19,8 @@ import com.example.gigshub.feature.auth.login.LoginScreen
 import com.example.gigshub.feature.auth.register.RegisterScreen
 import com.example.gigshub.feature.auth.splash.SplashDestination
 import com.example.gigshub.feature.auth.splash.SplashScreen
+import com.example.gigshub.feature.eticket.detail.ETicketDetailScreen
+import com.example.gigshub.feature.eticket.list.ETicketListScreen
 import com.example.gigshub.feature.event.catalog.CatalogScreen
 import com.example.gigshub.feature.event.detail.EventDetailScreen
 import com.example.gigshub.feature.event.form.EventFormScreen
@@ -29,6 +31,7 @@ import com.example.gigshub.feature.lineup.form.LineupFormScreen
 import com.example.gigshub.feature.home.UserHomeScreen
 import com.example.gigshub.feature.order.checkout.CheckoutScreen
 import com.example.gigshub.feature.order.detail.OrderDetailScreen
+import com.example.gigshub.feature.order.history.MyOrdersScreen
 import com.example.gigshub.feature.profile.ProfileScreen
 import com.example.gigshub.feature.ticket.form.TicketCategoryFormScreen
 
@@ -114,6 +117,8 @@ fun GigsHubNavHost(
                 nama = nama,
                 onOpenProfile = { navController.openProfile() },
                 onOpenCatalog = { navController.navigate(Route.Catalog) { launchSingleTop = true } },
+                onOpenOrders = { navController.navigate(Route.MyOrders) { launchSingleTop = true } },
+                onOpenETickets = { navController.navigate(Route.ETickets) { launchSingleTop = true } },
             )
         }
 
@@ -144,6 +149,24 @@ fun GigsHubNavHost(
                     }
                 },
             )
+        }
+
+        composable<Route.MyOrders> {
+            MyOrdersScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onOpenOrder = { id -> navController.navigate(Route.OrderDetail(id)) { launchSingleTop = true } },
+            )
+        }
+
+        composable<Route.ETickets> {
+            ETicketListScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onOpenTicket = { kode -> navController.navigate(Route.ETicketDetail(kode)) { launchSingleTop = true } },
+            )
+        }
+
+        composable<Route.ETicketDetail> {
+            ETicketDetailScreen(onBack = dropUnlessResumed { navController.popBackStack() })
         }
 
         composable<Route.OrderDetail> {

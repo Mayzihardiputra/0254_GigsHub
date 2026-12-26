@@ -19,11 +19,17 @@ import com.example.gigshub.core.ui.theme.GigsHubTheme
 
 /**
  * Halaman utama untuk peran USER (penonton).
- * Pesanan, E-Ticket, dan Ulasan ditambahkan pada Week 7.
+ * Ulasan ditambahkan bersama fitur ulasan event.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UserHomeScreen(nama: String, onOpenProfile: () -> Unit, onOpenCatalog: () -> Unit) {
+fun UserHomeScreen(
+    nama: String,
+    onOpenProfile: () -> Unit,
+    onOpenCatalog: () -> Unit,
+    onOpenOrders: () -> Unit,
+    onOpenETickets: () -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -50,8 +56,16 @@ fun UserHomeScreen(nama: String, onOpenProfile: () -> Unit, onOpenCatalog: () ->
                 "Lihat konser yang akan datang beserta lineup artisnya.",
                 onClick = onOpenCatalog,
             )
-            FeatureCard("Pesanan Saya", "Pantau status pembelian tiket yang sudah kamu pesan.")
-            FeatureCard("E-Ticket", "Simpan dan tunjukkan E-Ticket saat masuk venue, bahkan tanpa internet.")
+            FeatureCard(
+                "Pesanan Saya",
+                "Bayar, batalkan, dan pantau tiket yang sudah kamu pesan.",
+                onClick = onOpenOrders,
+            )
+            FeatureCard(
+                "E-Ticket Offline",
+                "Tunjukkan E-Ticket yang tersimpan di perangkat saat masuk venue, bahkan tanpa internet.",
+                onClick = onOpenETickets,
+            )
             FeatureCard("Ulasan", "Beri rating dan ulasan untuk konser yang sudah kamu tonton.")
         }
     }
@@ -60,5 +74,9 @@ fun UserHomeScreen(nama: String, onOpenProfile: () -> Unit, onOpenCatalog: () ->
 @Preview(showBackground = true)
 @Composable
 private fun UserHomePreview() {
-    GigsHubTheme { UserHomeScreen(nama = "Budi Santoso", onOpenProfile = {}, onOpenCatalog = {}) }
+    GigsHubTheme {
+        UserHomeScreen(
+            nama = "Budi Santoso", onOpenProfile = {}, onOpenCatalog = {}, onOpenOrders = {}, onOpenETickets = {},
+        )
+    }
 }

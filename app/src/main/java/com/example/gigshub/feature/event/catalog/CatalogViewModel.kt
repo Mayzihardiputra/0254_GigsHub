@@ -2,10 +2,11 @@ package com.example.gigshub.feature.event.catalog
 
 import androidx.lifecycle.viewModelScope
 import com.example.gigshub.core.common.Resource
+import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.CatalogFilterOptions
 import com.example.gigshub.domain.repository.EventRepository
-import com.example.gigshub.feature.event.list.EventListUiState
-import com.example.gigshub.feature.event.list.PagedEventListViewModel
+import com.example.gigshub.core.ui.list.PagedListUiState
+import com.example.gigshub.core.ui.list.PagedListViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,7 +15,7 @@ import kotlinx.coroutines.launch
 /** Filter katalog; null berarti semua genre / semua kota. */
 data class CatalogFilter(val genre: String? = null, val kota: String? = null)
 
-typealias CatalogUiState = EventListUiState<CatalogFilter>
+typealias CatalogUiState = PagedListUiState<Event, CatalogFilter>
 
 /**
  * Katalog event untuk User (penonton): hanya event PUBLISHED, dengan pencarian judul/venue/kota/artis,
@@ -22,8 +23,9 @@ typealias CatalogUiState = EventListUiState<CatalogFilter>
  */
 class CatalogViewModel(
     private val eventRepository: EventRepository,
-) : PagedEventListViewModel<CatalogFilter>(
+) : PagedListViewModel<Event, CatalogFilter>(
     defaultFilter = CatalogFilter(),
+    itemId = { it.idEvent },
     fetchPage = { query, filter, page -> eventRepository.getCatalog(query, filter.genre, filter.kota, page) },
 ) {
 

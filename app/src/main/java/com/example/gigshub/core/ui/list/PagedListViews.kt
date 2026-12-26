@@ -1,4 +1,4 @@
-package com.example.gigshub.feature.event.list
+package com.example.gigshub.core.ui.list
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -36,15 +36,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.gigshub.core.ui.components.ErrorView
 import com.example.gigshub.core.ui.components.LoadingView
-import com.example.gigshub.feature.event.components.EventCard
 
-/** Kolom pencarian event; tombol Search pada keyboard hanya menutup keyboard karena hasil sudah diperbarui otomatis. */
+/** Kolom pencarian daftar; tombol Search pada keyboard hanya menutup keyboard karena hasil sudah diperbarui otomatis. */
 @Composable
-fun EventSearchField(
+fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
+    placeholder: String,
     modifier: Modifier = Modifier,
-    placeholder: String = "Cari judul, venue, kota, atau artis",
 ) {
     val focusManager = LocalFocusManager.current
     OutlinedTextField(
@@ -89,42 +88,49 @@ fun <T> FilterChipRow(
     }
 }
 
-/** Isi daftar sesuai state: Loading, Error (Coba Lagi), Empty ([emptyView]), atau daftar kartu event. */
+/**
+ * Isi daftar sesuai state: Loading, Error (Coba Lagi), Empty ([emptyView]), atau daftar kartu [itemContent].
+ * [countLabel] menjadi keterangan jumlah di atas daftar, mis. "3 event".
+ */
 @Composable
-fun EventListBody(
-    content: EventListContent,
-    onEventClick: (Long) -> Unit,
+fun <T> PagedListBody(
+    content: PagedListContent<T>,
+    itemKey: (T) -> Long,
+    countLabel: (total: Int) -> String,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     emptyView: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    showStatus: Boolean = true,
     bottomPadding: Dp = 16.dp,
+    itemContent: @Composable (T) -> Unit,
 ) {
     Box(modifier) {
         when (content) {
-            EventListContent.Loading -> LoadingView()
-            is EventListContent.Error -> ErrorView(message = content.message, onRetry = onRetry)
-            is EventListContent.Content ->
-                if (content.events.isEmpty()) {
+            PagedListContent.Loading -> LoadingView()
+            is PagedListContent.Error -> ErrorView(message = content.message, onRetry = onRetry)
+            is PagedListContent.Content ->
+                if (content.items.isEmpty()) {
                     emptyView()
                 } else {
-                    EventList(content, onEventClick, onLoadMore, showStatus, bottomPadding)
+                    PagedList(content, itemKey, countLabel, onLoadMore, bottomPadding, itemContent)
                 }
         }
     }
 }
 
 @Composable
-private fun EventList(
-    content: EventListContent.Content,
-    onEventClick: (Long) -> Unit,
+private fun <T> PagedList(
+    content: PagedListContent.Content<T>,
+    itemKey: (T) -> Long,
+    countLabel: (total: Int) -> String,
     onLoadMore: () -> Unit,
-    showStatus: Boolean,
     bottomPadding: Dp,
+    itemContent: @Composable (T) -> Unit,
 ) {
     val listState = rememberLazyListState()
-    LoadMoreWhenAtEnd(listState, enabled = content.canLoadMore && content.loadMoreError == null, onLoadMore)
+    val canRequestMore =
+        content.canLoadMore && content.loadMoreError == null && !content.isLoadingMore && !content.isRefreshing
+    LoadMoreWhenAtEnd(listState, enabled = canRequestMore, onLoadMore)
 
     LazyColumn(
         state = listState,
@@ -132,11 +138,9 @@ private fun EventList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text("${content.total} event", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Text(countLabel(content.total), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         }
-        items(content.events, key = { it.idEvent }) { event ->
-            EventCard(event = event, showStatus = showStatus, onClick = { onEventClick(event.idEvent) })
-        }
+        items(content.items, key = itemKey) { item -> itemContent(item) }
 
         if (content.isLoadingMore) {
             item {

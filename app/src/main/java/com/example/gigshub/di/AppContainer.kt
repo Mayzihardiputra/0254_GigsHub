@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import com.example.gigshub.core.network.NetworkModule
 import com.example.gigshub.core.storage.SessionManager
+import com.example.gigshub.data.local.ETicketFileStorage
 import com.example.gigshub.data.remote.api.AuthApi
 import com.example.gigshub.data.remote.api.EventApi
 import com.example.gigshub.data.remote.api.LineupApi
@@ -11,12 +12,14 @@ import com.example.gigshub.data.remote.api.OrderApi
 import com.example.gigshub.data.remote.api.ReviewApi
 import com.example.gigshub.data.remote.api.TicketCategoryApi
 import com.example.gigshub.data.repository.AuthRepositoryImpl
+import com.example.gigshub.data.repository.ETicketRepositoryImpl
 import com.example.gigshub.data.repository.EventRepositoryImpl
 import com.example.gigshub.data.repository.LineupRepositoryImpl
 import com.example.gigshub.data.repository.OrderRepositoryImpl
 import com.example.gigshub.data.repository.ReviewRepositoryImpl
 import com.example.gigshub.data.repository.TicketCategoryRepositoryImpl
 import com.example.gigshub.domain.repository.AuthRepository
+import com.example.gigshub.domain.repository.ETicketRepository
 import com.example.gigshub.domain.repository.EventRepository
 import com.example.gigshub.domain.repository.LineupRepository
 import com.example.gigshub.domain.repository.OrderRepository
@@ -51,4 +54,6 @@ class AppContainer(context: Context) {
     val ticketCategoryRepository: TicketCategoryRepository = TicketCategoryRepositoryImpl(ticketCategoryApi)
     val orderRepository: OrderRepository = OrderRepositoryImpl(orderApi)
     val reviewRepository: ReviewRepository = ReviewRepositoryImpl(reviewApi)
+    val eTicketRepository: ETicketRepository =
+        ETicketRepositoryImpl(ETicketFileStorage(context.applicationContext.filesDir), sessionManager.session)
 }

@@ -32,6 +32,15 @@ sealed interface Route {
     /** Detail pesanan User: bayar dan batalkan (FR-34 s.d. FR-36); nama properti = OrderDetailViewModel.ARG_ID_ORDER. */
     @Serializable data class OrderDetail(val idOrder: Long) : Route
 
+    /** Pesanan Saya: riwayat pesanan User (FR-34, FR-38, FR-39). */
+    @Serializable data object MyOrders : Route
+
+    /** E-Ticket Offline: berkas E-Ticket di perangkat (FR-49, FR-51). */
+    @Serializable data object ETickets : Route
+
+    /** Satu E-Ticket dari berkas lokal; nama properti = ETicketDetailViewModel.ARG_KODE. */
+    @Serializable data class ETicketDetail(val kodeETicket: String) : Route
+
     /** Kelola Event milik Organizer (FR-13, FR-17). */
     @Serializable data object ManageEvents : Route
 

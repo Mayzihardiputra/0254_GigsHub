@@ -110,6 +110,12 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
 
     // =====================================
+    // ZXING - QR CODE E-TICKET
+    // =====================================
+
+    implementation(libs.zxing.core)
+
+    // =====================================
     // UNIT TESTING
     // =====================================
 

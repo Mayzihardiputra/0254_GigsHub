@@ -29,6 +29,7 @@ class OrderDetailViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val repository = FakeOrderRepository()
+    private val tickets = FakeETicketRepository()
 
     /** Selisih tambahan pada jam: meniru waktu yang tetap berjalan saat aplikasi dibekukan sistem. */
     private var frozenMillis = 0L
@@ -56,6 +57,7 @@ class OrderDetailViewModelTest {
     private fun createViewModel() = OrderDetailViewModel(
         savedStateHandle = SavedStateHandle(mapOf(OrderDetailViewModel.ARG_ID_ORDER to 15L)),
         orderRepository = repository,
+        eTicketRepository = tickets,
         elapsedMillis = { dispatcher.scheduler.currentTime + frozenMillis },
     ).also { viewModels += it }
 
@@ -146,6 +148,42 @@ class OrderDetailViewModelTest {
         assertNull(viewModel.state.runningAction)
         advance(5000)
         assertEquals(0, viewModel.state.remainingSeconds)
+    }
+
+    @Test
+    fun saveTicket_marksOrderAsSaved_alsoWhenReopened() = countdownTest {
+        repository.getResult = repository.payResult
+        val viewModel = createViewModel()
+        advance(100)
+        assertFalse(viewModel.state.isTicketSaved)
+
+        viewModel.saveTicket()
+        advance(100)
+        assertTrue(viewModel.state.isTicketSaved)
+        assertEquals("E-Ticket tersimpan dan dapat dibuka offline.", viewModel.state.message)
+
+        val reopened = createViewModel()
+        advance(100)
+        assertTrue(reopened.state.isTicketSaved)
+    }
+
+    @Test
+    fun saveTicketFailed_showsMessage_andCanBeRetried() = countdownTest {
+        repository.getResult = repository.payResult
+        tickets.error = Resource.Error("Gagal menyimpan E-Ticket.")
+        val viewModel = createViewModel()
+        advance(100)
+
+        viewModel.saveTicket()
+        advance(100)
+        assertEquals("Gagal menyimpan E-Ticket.", viewModel.state.message)
+        assertFalse(viewModel.state.isTicketSaved)
+        assertFalse(viewModel.state.isSavingTicket)
+
+        tickets.error = null
+        viewModel.saveTicket()
+        advance(100)
+        assertTrue(viewModel.state.isTicketSaved)
     }
 
     @Test

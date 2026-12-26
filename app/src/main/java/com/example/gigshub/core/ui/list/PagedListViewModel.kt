@@ -1,9 +1,8 @@
-package com.example.gigshub.feature.event.list
+package com.example.gigshub.core.ui.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gigshub.core.common.Resource
-import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.PagedResult
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
@@ -18,46 +17,49 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Isi utama layar daftar event (FR-18): Loading, Error, atau Content (Content kosong = Empty). */
-sealed interface EventListContent {
-    data object Loading : EventListContent
-    data class Error(val message: String) : EventListContent
-    data class Content(
-        val events: List<Event>,
+/** Isi utama layar daftar berhalaman (FR-18): Loading, Error, atau Content (Content kosong = Empty). */
+sealed interface PagedListContent<out T> {
+    data object Loading : PagedListContent<Nothing>
+    data class Error(val message: String) : PagedListContent<Nothing>
+    data class Content<T>(
+        val items: List<T>,
         val total: Int,
         val canLoadMore: Boolean,
         val isLoadingMore: Boolean = false,
         val loadMoreError: String? = null,
-    ) : EventListContent
+        /** true selama muat ulang diam-diam; halaman berikutnya baru dimuat setelah selesai. */
+        val isRefreshing: Boolean = false,
+    ) : PagedListContent<T>
 }
 
 /**
- * State layar daftar event dengan pencarian dan filter bertipe [F]
- * (status pada Kelola Event, genre/kota pada katalog).
+ * State layar daftar berisi [T] dengan pencarian dan filter bertipe [F]
+ * (mis. status pada Kelola Event dan Pesanan Saya, genre/kota pada katalog).
  */
-data class EventListUiState<F>(
+data class PagedListUiState<T, F>(
     val query: String = "",
     val filter: F,
-    val content: EventListContent = EventListContent.Loading,
+    val content: PagedListContent<T> = PagedListContent.Loading,
     /** true bila ada kata kunci atau filter aktif; dipakai untuk memilih pesan Empty. */
     val isFiltering: Boolean = false,
 )
 
 /**
- * Logika bersama daftar event berhalaman: pencarian dengan debounce 500 ms, filter,
- * muat ulang, dan paginasi 10 item per halaman (FR-13, FR-17, FR-18, NFR-05).
+ * Logika bersama daftar berhalaman: pencarian dengan debounce 500 ms, filter,
+ * muat ulang, dan paginasi 10 item per halaman (NFR-05). [itemId] dipakai untuk mencegah item ganda.
  *
  * [fetchPage] berupa parameter konstruktor (bukan fungsi abstract) karena halaman pertama
  * mulai dimuat dari blok init, sebelum properti milik subclass selesai diinisialisasi.
  */
 @OptIn(FlowPreview::class)
-abstract class PagedEventListViewModel<F>(
+abstract class PagedListViewModel<T, F>(
     private val defaultFilter: F,
-    private val fetchPage: suspend (query: String, filter: F, page: Int) -> Resource<PagedResult<Event>>,
+    private val itemId: (T) -> Long,
+    private val fetchPage: suspend (query: String, filter: F, page: Int) -> Resource<PagedResult<T>>,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(EventListUiState(filter = defaultFilter))
-    val uiState: StateFlow<EventListUiState<F>> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(PagedListUiState<T, F>(filter = defaultFilter))
+    val uiState: StateFlow<PagedListUiState<T, F>> = _uiState.asStateFlow()
 
     private val query = MutableStateFlow("")
     private val filter = MutableStateFlow(defaultFilter)
@@ -67,6 +69,7 @@ abstract class PagedEventListViewModel<F>(
 
     private var currentPage = 1
     private var loadMoreJob: Job? = null
+    private var refreshJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -96,21 +99,60 @@ abstract class PagedEventListViewModel<F>(
         reloadCounter.update { it + 1 }
     }
 
+    /**
+     * Muat ulang diam-diam semua halaman yang sudah tampil, mis. saat kembali dari layar detail.
+     * Daftar lama dan posisi gulir tetap ada; bila gagal, data lama dibiarkan.
+     */
+    fun refresh() {
+        val shown = _uiState.value.content as? PagedListContent.Content<T> ?: return
+        loadMoreJob?.cancel()
+        refreshJob?.cancel()
+        _uiState.update { it.copy(content = shown.copy(isLoadingMore = false, isRefreshing = true)) }
+        refreshJob = viewModelScope.launch {
+            val items = mutableListOf<T>()
+            var page = 0
+            var last: PagedResult<T>? = null
+            do {
+                val result = fetchPage(query.value.trim(), filter.value, page + 1)
+                if (result !is Resource.Success) {
+                    stopRefreshing()
+                    return@launch
+                }
+                last = result.data
+                items += result.data.items
+                page++
+            } while (page < currentPage && result.data.hasNextPage)
+
+            currentPage = page
+            val refreshed = PagedListContent.Content(
+                items = items.distinctBy(itemId),
+                total = last?.total ?: items.size,
+                canLoadMore = last?.hasNextPage == true,
+            )
+            _uiState.update { it.copy(content = refreshed) }
+        }
+    }
+
+    private fun stopRefreshing() = _uiState.update { state ->
+        val content = state.content as? PagedListContent.Content<T> ?: return@update state
+        state.copy(content = content.copy(isRefreshing = false))
+    }
+
     /** Dipanggil saat item terakhir terlihat; diabaikan bila sedang memuat atau sudah halaman terakhir. */
     fun loadMore() {
-        val content = _uiState.value.content as? EventListContent.Content ?: return
-        if (!content.canLoadMore || content.isLoadingMore) return
+        val content = _uiState.value.content as? PagedListContent.Content<T> ?: return
+        if (!content.canLoadMore || content.isLoadingMore || content.isRefreshing) return
 
         _uiState.update { it.copy(content = content.copy(isLoadingMore = true, loadMoreError = null)) }
         loadMoreJob = viewModelScope.launch {
             val result = fetchPage(query.value.trim(), filter.value, currentPage + 1)
-            val latest = _uiState.value.content as? EventListContent.Content ?: return@launch
+            val latest = _uiState.value.content as? PagedListContent.Content<T> ?: return@launch
             val updated = when (result) {
                 is Resource.Success -> {
                     currentPage = result.data.currentPage
-                    val known = latest.events.map { it.idEvent }.toSet()
+                    val known = latest.items.map(itemId).toSet()
                     latest.copy(
-                        events = latest.events + result.data.items.filterNot { it.idEvent in known },
+                        items = latest.items + result.data.items.filterNot { itemId(it) in known },
                         total = result.data.total,
                         canLoadMore = result.data.hasNextPage,
                         isLoadingMore = false,
@@ -124,23 +166,24 @@ abstract class PagedEventListViewModel<F>(
 
     private suspend fun loadFirstPage(keyword: String, selected: F) {
         loadMoreJob?.cancel()
-        _uiState.update { it.copy(content = EventListContent.Loading) }
+        refreshJob?.cancel()
+        _uiState.update { it.copy(content = PagedListContent.Loading) }
 
         val content = when (val result = fetchPage(keyword, selected, 1)) {
             is Resource.Success -> {
                 currentPage = result.data.currentPage
-                EventListContent.Content(
-                    events = result.data.items,
+                PagedListContent.Content(
+                    items = result.data.items,
                     total = result.data.total,
                     canLoadMore = result.data.hasNextPage,
                 )
             }
-            is Resource.Error -> EventListContent.Error(result.message)
+            is Resource.Error -> PagedListContent.Error(result.message)
         }
         _uiState.update { it.copy(content = content) }
     }
 
-    private fun EventListUiState<F>.withFilteringFlag() =
+    private fun PagedListUiState<T, F>.withFilteringFlag() =
         copy(isFiltering = query.isNotBlank() || filter != defaultFilter)
 
     companion object {

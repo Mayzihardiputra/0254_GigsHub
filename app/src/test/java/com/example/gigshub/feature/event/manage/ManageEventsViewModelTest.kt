@@ -6,8 +6,8 @@ import com.example.gigshub.domain.model.EventForm
 import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.domain.model.PagedResult
 import com.example.gigshub.domain.repository.EventRepository
-import com.example.gigshub.feature.event.list.EventListContent
-import com.example.gigshub.feature.event.list.PagedEventListViewModel
+import com.example.gigshub.core.ui.list.PagedListContent
+import com.example.gigshub.core.ui.list.PagedListViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -49,8 +49,8 @@ class ManageEventsViewModelTest {
         val viewModel = ManageEventsViewModel(repository)
         advanceUntilIdle()
 
-        val content = viewModel.uiState.value.content as EventListContent.Content
-        assertEquals(3, content.events.size)
+        val content = viewModel.uiState.value.content as PagedListContent.Content
+        assertEquals(3, content.items.size)
         assertFalse(content.canLoadMore)
         assertEquals(listOf(Call(null, null, 1)), repository.calls)
     }
@@ -64,7 +64,7 @@ class ManageEventsViewModelTest {
         viewModel.onQueryChange("j")
         viewModel.onQueryChange("ja")
         viewModel.onQueryChange("jakarta")
-        advanceTimeBy(PagedEventListViewModel.SEARCH_DEBOUNCE_MS - 100)
+        advanceTimeBy(PagedListViewModel.SEARCH_DEBOUNCE_MS - 100)
         runCurrent()
         assertTrue("belum boleh memanggil server sebelum 500 ms", repository.calls.isEmpty())
 
@@ -92,15 +92,15 @@ class ManageEventsViewModelTest {
         val viewModel = ManageEventsViewModel(repository)
         advanceUntilIdle()
 
-        var content = viewModel.uiState.value.content as EventListContent.Content
-        assertEquals(10, content.events.size)
+        var content = viewModel.uiState.value.content as PagedListContent.Content
+        assertEquals(10, content.items.size)
         assertTrue(content.canLoadMore)
 
         viewModel.loadMore()
         advanceUntilIdle()
 
-        content = viewModel.uiState.value.content as EventListContent.Content
-        assertEquals(15, content.events.size)
+        content = viewModel.uiState.value.content as PagedListContent.Content
+        assertEquals(15, content.items.size)
         assertFalse(content.canLoadMore)
         assertEquals(2, repository.calls.last().page)
     }
@@ -111,13 +111,13 @@ class ManageEventsViewModelTest {
         val viewModel = ManageEventsViewModel(repository)
         advanceUntilIdle()
 
-        assertEquals(EventListContent.Error(repository.error!!), viewModel.uiState.value.content)
+        assertEquals(PagedListContent.Error(repository.error!!), viewModel.uiState.value.content)
 
         repository.error = null
         viewModel.reload()
         advanceUntilIdle()
 
-        assertTrue(viewModel.uiState.value.content is EventListContent.Content)
+        assertTrue(viewModel.uiState.value.content is PagedListContent.Content)
     }
 
     // ===== Fake =====

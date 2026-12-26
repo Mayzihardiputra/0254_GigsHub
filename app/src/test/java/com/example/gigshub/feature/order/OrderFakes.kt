@@ -3,6 +3,7 @@ package com.example.gigshub.feature.order
 import com.example.gigshub.core.common.Resource
 import com.example.gigshub.domain.model.CatalogFilterOptions
 import com.example.gigshub.domain.model.CheckInStatus
+import com.example.gigshub.domain.model.ETicket
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.EventForm
 import com.example.gigshub.domain.model.EventOrders
@@ -12,7 +13,9 @@ import com.example.gigshub.domain.model.OrderEvent
 import com.example.gigshub.domain.model.OrderStatus
 import com.example.gigshub.domain.model.PagedResult
 import com.example.gigshub.domain.model.SalesStatus
+import com.example.gigshub.domain.model.SavedETicket
 import com.example.gigshub.domain.model.TicketCategory
+import com.example.gigshub.domain.repository.ETicketRepository
 import com.example.gigshub.domain.repository.EventRepository
 import com.example.gigshub.domain.repository.OrderRepository
 import kotlinx.coroutines.delay
@@ -81,13 +84,68 @@ class FakeOrderRepository : OrderRepository {
         return cancelResult
     }
 
-    override suspend fun getMyOrders(query: String?, status: OrderStatus?, page: Int): Resource<PagedResult<Order>> = unused()
-    override suspend fun deleteOrder(idOrder: Long): Resource<String> = unused()
+    /** Riwayat di "server": difilter dan dibagi 10 per halaman seperti backend. */
+    var history: List<Order> = emptyList()
+    var historyError: Resource.Error? = null
+    var deleteError: Resource.Error? = null
+    val historyRequests = mutableListOf<Triple<String?, OrderStatus?, Int>>()
+
+    override suspend fun getMyOrders(query: String?, status: OrderStatus?, page: Int): Resource<PagedResult<Order>> {
+        historyRequests += Triple(query, status, page)
+        delay(100)
+        historyError?.let { return it }
+        val matches = history.filter { status == null || it.status == status }
+        val pages = matches.chunked(10)
+        return Resource.Success(
+            PagedResult(pages.getOrElse(page - 1) { emptyList() }, page, pages.size.coerceAtLeast(1), matches.size),
+        )
+    }
+
+    override suspend fun deleteOrder(idOrder: Long): Resource<String> {
+        delay(100)
+        deleteError?.let { return it }
+        history = history.filterNot { it.idOrder == idOrder }
+        return Resource.Success("Pesanan dihapus dari riwayat.")
+    }
+
     override suspend fun getEventOrders(
         idEvent: Long, query: String?, status: OrderStatus?, statusCheckIn: CheckInStatus?, page: Int,
     ): Resource<EventOrders> = unused()
     override suspend fun checkIn(idEvent: Long, kodeETicket: String): Resource<Order> = unused()
 }
+
+/** Penyimpanan E-Ticket di memori. */
+class FakeETicketRepository : ETicketRepository {
+    val saved = mutableMapOf<String, ETicket?>()
+    var error: Resource.Error? = null
+
+    override suspend fun save(order: Order): Resource<ETicket> {
+        error?.let { return it }
+        val ticket = testTicket(order.kodeETicket!!)
+        saved[ticket.kodeETicket] = ticket
+        return Resource.Success(ticket)
+    }
+
+    override suspend fun isSaved(kodeETicket: String): Boolean = kodeETicket in saved
+
+    override suspend fun getAll(): Resource<List<SavedETicket>> =
+        error ?: Resource.Success(saved.map { (kode, ticket) -> SavedETicket(kode, ticket) })
+
+    override suspend fun get(kodeETicket: String): Resource<ETicket> =
+        saved[kodeETicket]?.let { Resource.Success(it) } ?: Resource.Error("Berkas E-Ticket rusak.")
+
+    override suspend fun delete(kodeETicket: String): Resource<String> {
+        error?.let { return it }
+        saved.remove(kodeETicket)
+        return Resource.Success("E-Ticket dihapus dari perangkat, pesanan di server tetap ada.")
+    }
+}
+
+fun testTicket(kode: String = "ETK-55C22E85") = ETicket(
+    kodeETicket = kode, kodeOrder = "GH-20261226-0015", namaPemesan = "Budi Santoso", namaKategori = "VIP",
+    jumlahTiket = 2, judulEvent = "Jakarta Rock Night", namaVenue = "Istora", kota = "Jakarta", alamatVenue = "",
+    tanggalMulai = start, tanggalSelesai = start.withHour(23), disimpanPada = start.minusWeeks(3),
+)
 
 class FakeEventDetailRepository(var result: Resource<Event>) : EventRepository {
     override suspend fun getEvent(idEvent: Long): Resource<Event> = result

@@ -51,6 +51,7 @@ import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.domain.model.Order
 import com.example.gigshub.domain.model.OrderEvent
 import com.example.gigshub.domain.model.OrderStatus
+import com.example.gigshub.feature.eticket.components.ETicketCode
 import com.example.gigshub.feature.event.components.DetailSection
 import com.example.gigshub.feature.order.components.AmountRow
 import com.example.gigshub.feature.order.components.OrderEventInfo
@@ -78,6 +79,7 @@ fun OrderDetailScreen(
         onRefresh = viewModel::refresh,
         onPay = viewModel::pay,
         onCancel = viewModel::cancel,
+        onSaveTicket = viewModel::saveTicket,
         onMessageShown = viewModel::onMessageShown,
     )
 }
@@ -91,6 +93,7 @@ private fun OrderDetailContent(
     onRefresh: () -> Unit,
     onPay: () -> Unit,
     onCancel: () -> Unit,
+    onSaveTicket: () -> Unit,
     onMessageShown: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -114,7 +117,7 @@ private fun OrderDetailContent(
         when (val order = uiState.order) {
             LoadState.Loading -> LoadingView(modifier)
             is LoadState.Error -> ErrorView(order.message, onRetry, modifier)
-            is LoadState.Ready -> OrderDetailBody(uiState, order.data, onRefresh, onPay, onCancel, modifier)
+            is LoadState.Ready -> OrderDetailBody(uiState, order.data, onRefresh, onPay, onCancel, onSaveTicket, modifier)
         }
     }
 }
@@ -126,6 +129,7 @@ private fun OrderDetailBody(
     onRefresh: () -> Unit,
     onPay: () -> Unit,
     onCancel: () -> Unit,
+    onSaveTicket: () -> Unit,
     modifier: Modifier,
 ) {
     Column(
@@ -145,6 +149,15 @@ private fun OrderDetailBody(
         }
 
         StatusCard(order, uiState.remainingSeconds, onRefresh)
+        if (order.status == OrderStatus.LUNAS) SaveTicketSection(uiState, onSaveTicket)
+        if (order.event.status == EventStatus.DIBATALKAN) {
+            Text(
+                "Event ini dibatalkan oleh penyelenggara.",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
 
         OrderEventInfo(
             order.event.judul, order.event.tanggalMulai, order.event.tanggalSelesai, order.event.namaVenue, order.event.kota,
@@ -183,8 +196,7 @@ private fun StatusCard(order: Order, remainingSeconds: Int, onRefresh: () -> Uni
                 }
 
                 OrderStatus.LUNAS -> {
-                    Text("Kode E-Ticket", style = MaterialTheme.typography.bodyMedium)
-                    BigText(order.kodeETicket.orEmpty())
+                    ETicketCode(order.kodeETicket.orEmpty())
                     val checkIn = order.waktuCheckIn
                     Text(
                         if (order.statusCheckIn == CheckInStatus.SUDAH && checkIn != null) {
@@ -193,6 +205,7 @@ private fun StatusCard(order: Order, remainingSeconds: Int, onRefresh: () -> Uni
                             "Tunjukkan kode ini saat masuk venue."
                         },
                         style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
                     )
                 }
 
@@ -207,6 +220,30 @@ private fun StatusCard(order: Order, remainingSeconds: Int, onRefresh: () -> Uni
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+        }
+    }
+}
+
+/** Simpan E-Ticket sebagai berkas di perangkat; bila sudah tersimpan, tombol dipakai untuk memperbarui berkasnya (FR-48). */
+@Composable
+private fun SaveTicketSection(uiState: OrderDetailUiState, onSaveTicket: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (uiState.isTicketSaved) {
+            Text(
+                "✓ Tersimpan di perangkat. Buka tanpa internet lewat menu E-Ticket Offline.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            OutlinedButton(
+                onClick = onSaveTicket,
+                enabled = !uiState.isSavingTicket,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { ActionLabel("Simpan Ulang E-Ticket", uiState.isSavingTicket) }
+        } else {
+            Button(
+                onClick = onSaveTicket,
+                enabled = !uiState.isSavingTicket,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { ActionLabel("Simpan E-Ticket ke Perangkat", uiState.isSavingTicket) }
         }
     }
 }
@@ -283,7 +320,7 @@ private fun OrderDetailPreview() {
     GigsHubTheme {
         OrderDetailContent(
             uiState = OrderDetailUiState(order = LoadState.Ready(order), remainingSeconds = 1799),
-            onBack = {}, onRetry = {}, onRefresh = {}, onPay = {}, onCancel = {}, onMessageShown = {},
+            onBack = {}, onRetry = {}, onRefresh = {}, onPay = {}, onCancel = {}, onSaveTicket = {}, onMessageShown = {},
         )
     }
 }

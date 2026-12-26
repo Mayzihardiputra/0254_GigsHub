@@ -50,8 +50,8 @@ import com.example.gigshub.domain.model.SalesStatus
 import com.example.gigshub.feature.event.components.EventInfoSection
 import com.example.gigshub.feature.event.components.LineupRow
 import com.example.gigshub.feature.event.components.TicketCategoryCard
-import com.example.gigshub.feature.event.list.EventSearchField
-import com.example.gigshub.feature.event.list.FilterChipRow
+import com.example.gigshub.core.ui.list.SearchField
+import com.example.gigshub.core.ui.list.FilterChipRow
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
@@ -201,7 +201,7 @@ private fun LineupTab(
     onRetry: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(top = 12.dp)) {
-        EventSearchField(
+        SearchField(
             query = uiState.lineupQuery,
             onQueryChange = onQueryChange,
             placeholder = "Cari nama artis atau genre",
@@ -234,7 +234,7 @@ private fun TicketTab(
     onRetry: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(top = 12.dp)) {
-        EventSearchField(
+        SearchField(
             query = uiState.ticketQuery,
             onQueryChange = onQueryChange,
             placeholder = "Cari nama kategori",

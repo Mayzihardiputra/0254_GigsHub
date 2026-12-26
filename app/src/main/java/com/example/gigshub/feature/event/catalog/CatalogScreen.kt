@@ -21,10 +21,11 @@ import com.example.gigshub.di.AppViewModelProvider
 import com.example.gigshub.domain.model.CatalogFilterOptions
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.EventStatus
+import com.example.gigshub.feature.event.list.EVENT_SEARCH_PLACEHOLDER
 import com.example.gigshub.feature.event.list.EventListBody
-import com.example.gigshub.feature.event.list.EventListContent
-import com.example.gigshub.feature.event.list.EventSearchField
-import com.example.gigshub.feature.event.list.FilterChipRow
+import com.example.gigshub.core.ui.list.PagedListContent
+import com.example.gigshub.core.ui.list.SearchField
+import com.example.gigshub.core.ui.list.FilterChipRow
 import java.time.LocalDateTime
 
 /** Layar Jelajahi Event (User): katalog event PUBLISHED dengan pencarian dan filter genre/kota (FR-13, FR-17). */
@@ -72,7 +73,7 @@ private fun CatalogContent(
         },
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding).fillMaxSize()) {
-            EventSearchField(query = uiState.query, onQueryChange = onQueryChange)
+            SearchField(uiState.query, onQueryChange, placeholder = EVENT_SEARCH_PLACEHOLDER)
 
             if (filterOptions.genres.isNotEmpty()) {
                 FilterChipRow(
@@ -125,7 +126,7 @@ private fun CatalogPreview() {
         CatalogContent(
             uiState = CatalogUiState(
                 filter = CatalogFilter(genre = "Rock"),
-                content = EventListContent.Content(events = listOf(sample), total = 1, canLoadMore = false),
+                content = PagedListContent.Content(items = listOf(sample), total = 1, canLoadMore = false),
             ),
             filterOptions = CatalogFilterOptions(genres = listOf("EDM", "Pop", "Rock"), kota = listOf("Bali", "Jakarta")),
             onBack = {}, onEventClick = {}, onQueryChange = {}, onGenreChange = {}, onKotaChange = {},

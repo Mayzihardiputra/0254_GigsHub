@@ -7,7 +7,7 @@ import com.example.gigshub.domain.model.EventForm
 import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.domain.model.PagedResult
 import com.example.gigshub.domain.repository.EventRepository
-import com.example.gigshub.feature.event.list.EventListContent
+import com.example.gigshub.core.ui.list.PagedListContent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -45,8 +45,8 @@ class CatalogViewModelTest {
         val viewModel = CatalogViewModel(repository)
         advanceUntilIdle()
 
-        val content = viewModel.uiState.value.content as EventListContent.Content
-        assertEquals(1, content.events.size)
+        val content = viewModel.uiState.value.content as PagedListContent.Content
+        assertEquals(1, content.items.size)
         assertEquals(listOf(Call(null, null, null, 1)), repository.calls)
         assertEquals(listOf("Pop", "Rock"), viewModel.filterOptions.value.genres)
         assertFalse(viewModel.uiState.value.isFiltering)
@@ -79,14 +79,14 @@ class CatalogViewModelTest {
         val viewModel = CatalogViewModel(repository)
         advanceUntilIdle()
 
-        assertTrue(viewModel.uiState.value.content is EventListContent.Error)
+        assertTrue(viewModel.uiState.value.content is PagedListContent.Error)
         assertEquals(CatalogFilterOptions(), viewModel.filterOptions.value)
 
         repository.offline = false
         viewModel.reload()
         advanceUntilIdle()
 
-        assertTrue(viewModel.uiState.value.content is EventListContent.Content)
+        assertTrue(viewModel.uiState.value.content is PagedListContent.Content)
         assertEquals(listOf("Jakarta"), viewModel.filterOptions.value.kota)
     }
 

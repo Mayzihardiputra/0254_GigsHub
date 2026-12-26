@@ -11,6 +11,8 @@ import com.example.gigshub.core.navigation.AppViewModel
 import com.example.gigshub.feature.auth.splash.SplashViewModel
 import com.example.gigshub.feature.auth.login.LoginViewModel
 import com.example.gigshub.feature.auth.register.RegisterViewModel
+import com.example.gigshub.feature.eticket.detail.ETicketDetailViewModel
+import com.example.gigshub.feature.eticket.list.ETicketListViewModel
 import com.example.gigshub.feature.event.catalog.CatalogViewModel
 import com.example.gigshub.feature.event.detail.EventDetailViewModel
 import com.example.gigshub.feature.event.form.EventFormViewModel
@@ -19,6 +21,7 @@ import com.example.gigshub.feature.event.manage.ManageEventsViewModel
 import com.example.gigshub.feature.lineup.form.LineupFormViewModel
 import com.example.gigshub.feature.order.checkout.CheckoutViewModel
 import com.example.gigshub.feature.order.detail.OrderDetailViewModel
+import com.example.gigshub.feature.order.history.MyOrdersViewModel
 import com.example.gigshub.feature.profile.ProfileViewModel
 import com.example.gigshub.feature.ticket.form.TicketCategoryFormViewModel
 
@@ -42,7 +45,12 @@ object AppViewModelProvider {
         initializer {
             CheckoutViewModel(createSavedStateHandle(), container().eventRepository, container().orderRepository)
         }
-        initializer { OrderDetailViewModel(createSavedStateHandle(), container().orderRepository) }
+        initializer {
+            OrderDetailViewModel(createSavedStateHandle(), container().orderRepository, container().eTicketRepository)
+        }
+        initializer { MyOrdersViewModel(container().orderRepository) }
+        initializer { ETicketListViewModel(container().eTicketRepository) }
+        initializer { ETicketDetailViewModel(createSavedStateHandle(), container().eTicketRepository) }
         initializer {
             ManageEventDetailViewModel(
                 createSavedStateHandle(),

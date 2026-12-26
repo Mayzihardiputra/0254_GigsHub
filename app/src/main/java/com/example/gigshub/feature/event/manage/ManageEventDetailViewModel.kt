@@ -12,7 +12,7 @@ import com.example.gigshub.domain.model.TicketCategory
 import com.example.gigshub.domain.repository.EventRepository
 import com.example.gigshub.domain.repository.LineupRepository
 import com.example.gigshub.domain.repository.TicketCategoryRepository
-import com.example.gigshub.feature.event.list.PagedEventListViewModel.Companion.SEARCH_DEBOUNCE_MS
+import com.example.gigshub.core.ui.list.PagedListViewModel.Companion.SEARCH_DEBOUNCE_MS
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow

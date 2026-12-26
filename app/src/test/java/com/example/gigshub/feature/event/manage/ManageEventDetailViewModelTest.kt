@@ -16,7 +16,7 @@ import com.example.gigshub.domain.model.TicketCategoryForm
 import com.example.gigshub.domain.repository.EventRepository
 import com.example.gigshub.domain.repository.LineupRepository
 import com.example.gigshub.domain.repository.TicketCategoryRepository
-import com.example.gigshub.feature.event.list.PagedEventListViewModel
+import com.example.gigshub.core.ui.list.PagedListViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -77,7 +77,7 @@ class ManageEventDetailViewModelTest {
 
         viewModel.onLineupQueryChange("s")
         viewModel.onLineupQueryChange("seri")
-        advanceTimeBy(PagedEventListViewModel.SEARCH_DEBOUNCE_MS - 100)
+        advanceTimeBy(PagedListViewModel.SEARCH_DEBOUNCE_MS - 100)
         assertTrue("belum boleh memanggil server sebelum 500 ms", lineups.queries.isEmpty())
 
         advanceUntilIdle()
@@ -111,7 +111,7 @@ class ManageEventDetailViewModelTest {
         assertEquals(listOf<Pair<String?, SalesStatus?>>("" to SalesStatus.HABIS), tickets.calls)
 
         viewModel.onTicketQueryChange("vip")
-        advanceTimeBy(PagedEventListViewModel.SEARCH_DEBOUNCE_MS - 100)
+        advanceTimeBy(PagedListViewModel.SEARCH_DEBOUNCE_MS - 100)
         assertEquals(1, tickets.calls.size)
         advanceUntilIdle()
         assertEquals("vip" to SalesStatus.HABIS, tickets.calls.last())

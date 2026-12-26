@@ -8,6 +8,7 @@ import com.example.gigshub.core.common.LoadState
 import com.example.gigshub.core.common.Resource
 import com.example.gigshub.core.common.toLoadState
 import com.example.gigshub.domain.model.Order
+import com.example.gigshub.domain.repository.ETicketRepository
 import com.example.gigshub.domain.repository.OrderRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -25,6 +26,9 @@ data class OrderDetailUiState(
     /** Sisa waktu bayar; 0 bila sudah habis atau pesanan tidak menunggu pembayaran. */
     val remainingSeconds: Int = 0,
     val runningAction: OrderAction? = null,
+    /** true bila berkas E-Ticket pesanan ini sudah ada di perangkat. */
+    val isTicketSaved: Boolean = false,
+    val isSavingTicket: Boolean = false,
     /** Pesan hasil aksi, sekali tampil (Snackbar). */
     val message: String? = null,
 ) {
@@ -35,7 +39,8 @@ data class OrderDetailUiState(
 }
 
 /**
- * Detail pesanan User: hitung mundur batas pembayaran, bayar (simulasi), dan batalkan (FR-34 s.d. FR-37).
+ * Detail pesanan User: hitung mundur batas pembayaran, bayar (simulasi), batalkan (FR-34 s.d. FR-37),
+ * dan simpan E-Ticket ke perangkat (FR-48).
  *
  * Hitung mundur memakai sisa detik dari server dan [elapsedMillis] (waktu sejak HP menyala),
  * sehingga tetap benar walaupun jam HP keliru atau aplikasi sempat berada di latar belakang.
@@ -43,6 +48,7 @@ data class OrderDetailUiState(
 class OrderDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val orderRepository: OrderRepository,
+    private val eTicketRepository: ETicketRepository,
     private val elapsedMillis: () -> Long = SystemClock::elapsedRealtime,
 ) : ViewModel() {
 
@@ -88,6 +94,26 @@ class OrderDetailViewModel(
         orderRepository.cancelOrder(idOrder)
     }
 
+    /** Berkas lama dengan kode yang sama ditimpa, sehingga perubahan jadwal event ikut tersimpan (FR-52). */
+    fun saveTicket() {
+        val order = (_uiState.value.order as? LoadState.Ready)?.data ?: return
+        if (_uiState.value.isSavingTicket) return
+        _uiState.update { it.copy(isSavingTicket = true, message = null) }
+        viewModelScope.launch {
+            val result = eTicketRepository.save(order)
+            _uiState.update {
+                when (result) {
+                    is Resource.Success -> it.copy(
+                        isSavingTicket = false,
+                        isTicketSaved = true,
+                        message = "E-Ticket tersimpan dan dapat dibuka offline.",
+                    )
+                    is Resource.Error -> it.copy(isSavingTicket = false, message = result.message)
+                }
+            }
+        }
+    }
+
     fun onMessageShown() = _uiState.update { it.copy(message = null) }
 
     private fun runAction(action: OrderAction, successMessage: String, call: suspend () -> Resource<Order>) {
@@ -117,12 +143,13 @@ class OrderDetailViewModel(
         if (result is Resource.Success) showOrder(result.data)
     }
 
-    private fun showOrder(order: Order) {
+    private suspend fun showOrder(order: Order) {
+        val isTicketSaved = order.kodeETicket?.let { eTicketRepository.isSaved(it) } ?: false
         countdownJob?.cancel()
         val waiting = order.status.isAwaitingPayment
         // Minimal 1 detik supaya pesanan yang tepat di batas waktu tidak dimuat ulang terus-menerus.
         val seconds = if (waiting) order.sisaDetikPembayaran.coerceAtLeast(1) else 0
-        _uiState.update { it.copy(order = LoadState.Ready(order), remainingSeconds = seconds) }
+        _uiState.update { it.copy(order = LoadState.Ready(order), remainingSeconds = seconds, isTicketSaved = isTicketSaved) }
         if (waiting) startCountdown(seconds)
     }
 
