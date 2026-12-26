@@ -44,6 +44,17 @@ class EventDetailViewModel(
         }
     }
 
+    /** Muat ulang diam-diam saat kembali ke layar ini; data lama tetap tampil bila gagal. */
+    fun refresh() {
+        if (_uiState.value !is EventDetailUiState.Content) return
+        viewModelScope.launch {
+            val result = eventRepository.getEvent(idEvent)
+            if (result is Resource.Success) {
+                _uiState.value = EventDetailUiState.Content(result.data.sortedForDisplay())
+            }
+        }
+    }
+
     /** Lineup diurutkan sesuai rundown, kategori tiket dari yang termurah. */
     private fun Event.sortedForDisplay(): Event = copy(
         lineups = lineups.sortedWith(compareBy({ it.waktuMulai }, { it.urutanTampil })),

@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.gigshub.core.common.Formatters
@@ -20,7 +23,8 @@ import com.example.gigshub.domain.model.TicketCategory
 /**
  * Kartu kategori tiket dengan label status penjualan (FR-31).
  * [forOrganizer] menampilkan data pengelolaan (terjual/kuota, periode jual, aktif/nonaktif);
- * Penonton melihat keterangan singkat sesuai status. Tombol Beli ditambahkan bersama fitur pemesanan.
+ * Penonton melihat keterangan singkat sesuai status.
+ * Bila [onBuy] diisi, tombol Beli tampil dan hanya aktif jika [buyEnabled] dan kategori sedang dijual.
  */
 @Composable
 fun TicketCategoryCard(
@@ -28,6 +32,8 @@ fun TicketCategoryCard(
     modifier: Modifier = Modifier,
     forOrganizer: Boolean = false,
     onClick: (() -> Unit)? = null,
+    onBuy: (() -> Unit)? = null,
+    buyEnabled: Boolean = true,
 ) {
     val content: @Composable () -> Unit = {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -68,6 +74,15 @@ fun TicketCategoryCard(
                 }
             } else {
                 Text(category.salesInfo(), style = MaterialTheme.typography.bodySmall)
+            }
+            if (onBuy != null) {
+                Button(
+                    onClick = onBuy,
+                    enabled = buyEnabled && category.statusPenjualan.canBuy,
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .semantics { contentDescription = "Beli tiket ${category.namaKategori}" },
+                ) { Text("Beli") }
             }
         }
     }

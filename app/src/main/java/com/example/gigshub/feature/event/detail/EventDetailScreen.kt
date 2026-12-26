@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gigshub.core.ui.components.ErrorView
@@ -40,15 +41,28 @@ import java.time.LocalDateTime
 @Composable
 fun EventDetailScreen(
     onBack: () -> Unit,
+    onBuyTicket: (idEvent: Long, idKategoriTiket: Long) -> Unit,
     viewModel: EventDetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    EventDetailContent(uiState = uiState, onBack = onBack, onRetry = viewModel::load)
+
+    // Sisa kuota dan status penjualan bisa berubah setelah memesan atau membatalkan tiket.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
+
+    EventDetailContent(uiState = uiState, onBack = onBack, onRetry = viewModel::load, onBuyTicket = onBuyTicket)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EventDetailContent(uiState: EventDetailUiState, onBack: () -> Unit, onRetry: () -> Unit) {
+private fun EventDetailContent(
+    uiState: EventDetailUiState,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    onBuyTicket: (idEvent: Long, idKategoriTiket: Long) -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -61,13 +75,17 @@ private fun EventDetailContent(uiState: EventDetailUiState, onBack: () -> Unit, 
         when (uiState) {
             EventDetailUiState.Loading -> LoadingView(modifier)
             is EventDetailUiState.Error -> ErrorView(uiState.message, onRetry, modifier)
-            is EventDetailUiState.Content -> EventDetailBody(uiState.event, modifier)
+            is EventDetailUiState.Content -> EventDetailBody(uiState.event, onBuyTicket, modifier)
         }
     }
 }
 
 @Composable
-private fun EventDetailBody(event: Event, modifier: Modifier) {
+private fun EventDetailBody(
+    event: Event,
+    onBuyTicket: (idEvent: Long, idKategoriTiket: Long) -> Unit,
+    modifier: Modifier,
+) {
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
@@ -91,7 +109,13 @@ private fun EventDetailBody(event: Event, modifier: Modifier) {
             if (event.ticketCategories.isEmpty()) {
                 Text("Tiket belum tersedia.", style = MaterialTheme.typography.bodyMedium)
             } else {
-                event.ticketCategories.forEach { TicketCategoryCard(it) }
+                event.ticketCategories.forEach { category ->
+                    TicketCategoryCard(
+                        category = category,
+                        onBuy = { onBuyTicket(event.idEvent, category.idKategoriTiket) },
+                        buyEnabled = event.status == EventStatus.PUBLISHED,
+                    )
+                }
             }
         }
     }
@@ -121,5 +145,5 @@ private fun EventDetailPreview() {
             ),
         ),
     )
-    GigsHubTheme { EventDetailContent(EventDetailUiState.Content(event), onBack = {}, onRetry = {}) }
+    GigsHubTheme { EventDetailContent(EventDetailUiState.Content(event), onBack = {}, onRetry = {}, onBuyTicket = { _, _ -> }) }
 }

@@ -27,6 +27,8 @@ import com.example.gigshub.feature.event.manage.ManageEventsScreen
 import com.example.gigshub.feature.home.OrganizerDashboardScreen
 import com.example.gigshub.feature.lineup.form.LineupFormScreen
 import com.example.gigshub.feature.home.UserHomeScreen
+import com.example.gigshub.feature.order.checkout.CheckoutScreen
+import com.example.gigshub.feature.order.detail.OrderDetailScreen
 import com.example.gigshub.feature.profile.ProfileScreen
 import com.example.gigshub.feature.ticket.form.TicketCategoryFormScreen
 
@@ -123,7 +125,29 @@ fun GigsHubNavHost(
         }
 
         composable<Route.EventDetail> {
-            EventDetailScreen(onBack = dropUnlessResumed { navController.popBackStack() })
+            EventDetailScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onBuyTicket = { idEvent, idKategori ->
+                    navController.navigate(Route.Checkout(idEvent, idKategori)) { launchSingleTop = true }
+                },
+            )
+        }
+
+        composable<Route.Checkout> {
+            CheckoutScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onOrderCreated = { idOrder ->
+                    // Checkout dibuang dari riwayat supaya Kembali tidak membuka formulir yang sudah terkirim.
+                    navController.navigate(Route.OrderDetail(idOrder)) {
+                        popUpTo<Route.Checkout> { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+
+        composable<Route.OrderDetail> {
+            OrderDetailScreen(onBack = dropUnlessResumed { navController.popBackStack() })
         }
 
         composable<Route.OrganizerDashboard> {

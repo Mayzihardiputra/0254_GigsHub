@@ -52,6 +52,21 @@ fun DeleteButton(text: String, isDeleting: Boolean, enabled: Boolean, onClick: (
 /** Dialog konfirmasi sebelum menghapus data (NFR-06). */
 @Composable
 fun ConfirmDeleteDialog(title: String, message: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ConfirmDialog(title, message, confirmText = "Hapus", onConfirm = onConfirm, onDismiss = onDismiss, destructive = true)
+}
+
+/** Dialog konfirmasi umum; [destructive] mewarnai tombol konfirmasi merah. */
+@Composable
+fun ConfirmDialog(
+    title: String,
+    message: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    dismissText: String = "Batal",
+    destructive: Boolean = false,
+) {
+    val confirmColor = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -59,9 +74,9 @@ fun ConfirmDeleteDialog(title: String, message: String, onConfirm: () -> Unit, o
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) { Text("Hapus") }
+                colors = ButtonDefaults.textButtonColors(contentColor = confirmColor),
+            ) { Text(confirmText) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Batal") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(dismissText) } },
     )
 }

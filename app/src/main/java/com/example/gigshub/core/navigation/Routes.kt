@@ -26,6 +26,12 @@ sealed interface Route {
     /** Detail event untuk User (FR-14); nama properti = EventDetailViewModel.ARG_ID_EVENT. */
     @Serializable data class EventDetail(val idEvent: Long) : Route
 
+    /** Checkout tiket (FR-32); nama properti = CheckoutViewModel.ARG_*. */
+    @Serializable data class Checkout(val idEvent: Long, val idKategoriTiket: Long) : Route
+
+    /** Detail pesanan User: bayar dan batalkan (FR-34 s.d. FR-36); nama properti = OrderDetailViewModel.ARG_ID_ORDER. */
+    @Serializable data class OrderDetail(val idOrder: Long) : Route
+
     /** Kelola Event milik Organizer (FR-13, FR-17). */
     @Serializable data object ManageEvents : Route
 

@@ -40,6 +40,9 @@ object Formatters {
             "${eventDateTime(start)} – ${eventDateTime(end)}"
         }
 
+    /** 1799 -> "29:59" (menit:detik) */
+    fun countdown(seconds: Int): String = "%02d:%02d".format(Locale.US, seconds / 60, seconds % 60)
+
     /** 4.5 -> "4,5" (desimal memakai koma) */
     fun rating(value: Double): String = String.format(Locale.US, "%.1f", value).replace('.', ',')
 }

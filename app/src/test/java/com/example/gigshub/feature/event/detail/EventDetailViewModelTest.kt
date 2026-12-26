@@ -81,6 +81,26 @@ class EventDetailViewModelTest {
         assertEquals(2, repository.requestedIds.size)
     }
 
+    @Test
+    fun refresh_updatesRemainingQuota_andKeepsDataWhenOffline() = runTest(dispatcher) {
+        repository.result = Resource.Success(event().copy(ticketCategories = listOf(category(1, "VIP", 750000.0))))
+        val viewModel = createViewModel()
+        viewModel.refresh() // masih Loading: tidak memuat dua kali
+        advanceUntilIdle()
+        assertEquals(1, repository.requestedIds.size)
+
+        val latest = category(1, "VIP", 750000.0).copy(sisaKuota = 98)
+        repository.result = Resource.Success(event().copy(ticketCategories = listOf(latest)))
+        viewModel.refresh()
+        advanceUntilIdle()
+        repository.result = Resource.Error("Tidak dapat terhubung ke server.")
+        viewModel.refresh()
+        advanceUntilIdle()
+
+        val event = (viewModel.uiState.value as EventDetailUiState.Content).event
+        assertEquals(98, event.ticketCategories.single().sisaKuota)
+    }
+
     private fun event() = Event(
         idEvent = 1, idOrganizer = 1, judul = "Jakarta Rock Night", deskripsi = "Konser rock.", genre = "Rock",
         namaVenue = "Istora Senayan", kota = "Jakarta", alamatVenue = "Jl. Pintu Satu",

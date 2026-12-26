@@ -35,4 +35,11 @@ class FormattersTest {
         assertEquals("4,5", Formatters.rating(4.5))
         assertEquals("5,0", Formatters.rating(5.0))
     }
+
+    @Test
+    fun countdown_showsMinutesAndSeconds() {
+        assertEquals("30:00", Formatters.countdown(1800))
+        assertEquals("01:05", Formatters.countdown(65))
+        assertEquals("00:00", Formatters.countdown(0))
+    }
 }

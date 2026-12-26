@@ -106,8 +106,9 @@ fun SalesStatusBadge(status: SalesStatus, modifier: Modifier = Modifier) {
     StatusBadge(status.label, color, modifier)
 }
 
+/** Label status berbentuk pil, dipakai bersama oleh status event, penjualan, dan pesanan. */
 @Composable
-private fun StatusBadge(text: String, color: Color, modifier: Modifier) {
+internal fun StatusBadge(text: String, color: Color, modifier: Modifier) {
     Surface(modifier = modifier, shape = CircleShape, color = color, contentColor = Color.White) {
         Text(
             text,
