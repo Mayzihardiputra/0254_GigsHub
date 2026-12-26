@@ -23,8 +23,11 @@ sealed interface Route {
     /** Katalog event untuk User (FR-13, FR-17). */
     @Serializable data object Catalog : Route
 
-    /** Detail event untuk User (FR-14); nama properti = EventDetailViewModel.ARG_ID_EVENT. */
-    @Serializable data class EventDetail(val idEvent: Long) : Route
+    /**
+     * Detail event untuk User (FR-14); nama properti = EventDetailViewModel.ARG_ID_EVENT.
+     * [openReviews] true membuka langsung tab Ulasan.
+     */
+    @Serializable data class EventDetail(val idEvent: Long, val openReviews: Boolean = false) : Route
 
     /** Checkout tiket (FR-32); nama properti = CheckoutViewModel.ARG_*. */
     @Serializable data class Checkout(val idEvent: Long, val idKategoriTiket: Long) : Route
@@ -41,10 +44,13 @@ sealed interface Route {
     /** Satu E-Ticket dari berkas lokal; nama properti = ETicketDetailViewModel.ARG_KODE. */
     @Serializable data class ETicketDetail(val kodeETicket: String) : Route
 
+    /** Ulasan Saya: ulasan milik User login (FR-44 s.d. FR-46). */
+    @Serializable data object MyReviews : Route
+
     /** Kelola Event milik Organizer (FR-13, FR-17). */
     @Serializable data object ManageEvents : Route
 
-    /** Detail event milik Organizer: tab Info, Lineup, dan Tiket; nama properti = ManageEventDetailViewModel.ARG_ID_EVENT. */
+    /** Detail event milik Organizer: tab Info, Lineup, Tiket, Pesanan, dan Ulasan; nama properti = ManageEventDetailViewModel.ARG_ID_EVENT. */
     @Serializable data class ManageEventDetail(val idEvent: Long) : Route
 
     /** Formulir Tambah Event (FR-11). */

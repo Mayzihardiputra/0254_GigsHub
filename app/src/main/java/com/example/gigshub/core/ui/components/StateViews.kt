@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -56,4 +57,10 @@ private fun CenteredMessage(modifier: Modifier, content: @Composable () -> Unit)
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) { content() }
     }
+}
+
+/** Menampilkan [message] langsung, menggantikan Snackbar yang masih tampil alih-alih mengantre di belakangnya. */
+suspend fun SnackbarHostState.showLatest(message: String) {
+    currentSnackbarData?.dismiss()
+    showSnackbar(message)
 }

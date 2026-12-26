@@ -19,7 +19,6 @@ import com.example.gigshub.core.ui.theme.GigsHubTheme
 
 /**
  * Halaman utama untuk peran USER (penonton).
- * Ulasan ditambahkan bersama fitur ulasan event.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -29,6 +28,7 @@ fun UserHomeScreen(
     onOpenCatalog: () -> Unit,
     onOpenOrders: () -> Unit,
     onOpenETickets: () -> Unit,
+    onOpenReviews: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -66,7 +66,11 @@ fun UserHomeScreen(
                 "Tunjukkan E-Ticket yang tersimpan di perangkat saat masuk venue, bahkan tanpa internet.",
                 onClick = onOpenETickets,
             )
-            FeatureCard("Ulasan", "Beri rating dan ulasan untuk konser yang sudah kamu tonton.")
+            FeatureCard(
+                "Ulasan Saya",
+                "Lihat, ubah, atau hapus ulasan untuk konser yang sudah kamu tonton.",
+                onClick = onOpenReviews,
+            )
         }
     }
 }
@@ -77,6 +81,7 @@ private fun UserHomePreview() {
     GigsHubTheme {
         UserHomeScreen(
             nama = "Budi Santoso", onOpenProfile = {}, onOpenCatalog = {}, onOpenOrders = {}, onOpenETickets = {},
+            onOpenReviews = {},
         )
     }
 }

@@ -62,6 +62,7 @@ import java.time.LocalDateTime
 @Composable
 fun OrderDetailScreen(
     onBack: () -> Unit,
+    onOpenEvent: (idEvent: Long, openReviews: Boolean) -> Unit,
     viewModel: OrderDetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -80,6 +81,7 @@ fun OrderDetailScreen(
         onPay = viewModel::pay,
         onCancel = viewModel::cancel,
         onSaveTicket = viewModel::saveTicket,
+        onOpenEvent = onOpenEvent,
         onMessageShown = viewModel::onMessageShown,
     )
 }
@@ -94,6 +96,7 @@ private fun OrderDetailContent(
     onPay: () -> Unit,
     onCancel: () -> Unit,
     onSaveTicket: () -> Unit,
+    onOpenEvent: (idEvent: Long, openReviews: Boolean) -> Unit,
     onMessageShown: () -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -117,7 +120,8 @@ private fun OrderDetailContent(
         when (val order = uiState.order) {
             LoadState.Loading -> LoadingView(modifier)
             is LoadState.Error -> ErrorView(order.message, onRetry, modifier)
-            is LoadState.Ready -> OrderDetailBody(uiState, order.data, onRefresh, onPay, onCancel, onSaveTicket, modifier)
+            is LoadState.Ready ->
+                OrderDetailBody(uiState, order.data, onRefresh, onPay, onCancel, onSaveTicket, onOpenEvent, modifier)
         }
     }
 }
@@ -130,6 +134,7 @@ private fun OrderDetailBody(
     onPay: () -> Unit,
     onCancel: () -> Unit,
     onSaveTicket: () -> Unit,
+    onOpenEvent: (idEvent: Long, openReviews: Boolean) -> Unit,
     modifier: Modifier,
 ) {
     Column(
@@ -162,6 +167,7 @@ private fun OrderDetailBody(
         OrderEventInfo(
             order.event.judul, order.event.tanggalMulai, order.event.tanggalSelesai, order.event.namaVenue, order.event.kota,
         )
+        OpenEventButton(order, onOpenEvent)
 
         DetailSection("Rincian Pesanan") {
             AmountRow("Kategori tiket", order.namaKategori)
@@ -175,6 +181,19 @@ private fun OrderDetailBody(
 
         if (order.status.isAwaitingPayment) PaymentActions(uiState, order, onPay, onCancel)
     }
+}
+
+/**
+ * Konser yang sudah lewat tidak tampil di katalog, jadi dari sinilah pemilik tiket menulis ulasan (FR-42).
+ * Boleh tidaknya mengulas tetap ditentukan server pada tab Ulasan.
+ */
+@Composable
+private fun OpenEventButton(order: Order, onOpenEvent: (idEvent: Long, openReviews: Boolean) -> Unit) {
+    val canReview = order.status == OrderStatus.LUNAS && !LocalDateTime.now().isBefore(order.event.tanggalMulai)
+    OutlinedButton(
+        onClick = { onOpenEvent(order.event.idEvent, canReview) },
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+    ) { Text(if (canReview) "Buka Ulasan Event" else "Lihat Detail Event") }
 }
 
 /** Keterangan utama sesuai status: hitung mundur, kode E-Ticket, atau alasan pesanan berakhir. */
@@ -320,7 +339,8 @@ private fun OrderDetailPreview() {
     GigsHubTheme {
         OrderDetailContent(
             uiState = OrderDetailUiState(order = LoadState.Ready(order), remainingSeconds = 1799),
-            onBack = {}, onRetry = {}, onRefresh = {}, onPay = {}, onCancel = {}, onSaveTicket = {}, onMessageShown = {},
+            onBack = {}, onRetry = {}, onRefresh = {}, onPay = {}, onCancel = {}, onSaveTicket = {},
+            onOpenEvent = { _, _ -> }, onMessageShown = {},
         )
     }
 }

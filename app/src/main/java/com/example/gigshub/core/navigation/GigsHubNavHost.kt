@@ -13,6 +13,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.example.gigshub.di.AppViewModelProvider
 import com.example.gigshub.domain.model.UserRole
 import com.example.gigshub.feature.auth.login.LoginScreen
@@ -33,6 +34,7 @@ import com.example.gigshub.feature.order.checkout.CheckoutScreen
 import com.example.gigshub.feature.order.detail.OrderDetailScreen
 import com.example.gigshub.feature.order.history.MyOrdersScreen
 import com.example.gigshub.feature.profile.ProfileScreen
+import com.example.gigshub.feature.review.mine.MyReviewsScreen
 import com.example.gigshub.feature.ticket.form.TicketCategoryFormScreen
 
 /** Kunci untuk mengirim pesan satu kali ke layar Login (mis. setelah registrasi / sesi berakhir). */
@@ -119,6 +121,7 @@ fun GigsHubNavHost(
                 onOpenCatalog = { navController.navigate(Route.Catalog) { launchSingleTop = true } },
                 onOpenOrders = { navController.navigate(Route.MyOrders) { launchSingleTop = true } },
                 onOpenETickets = { navController.navigate(Route.ETickets) { launchSingleTop = true } },
+                onOpenReviews = { navController.navigate(Route.MyReviews) { launchSingleTop = true } },
             )
         }
 
@@ -129,8 +132,9 @@ fun GigsHubNavHost(
             )
         }
 
-        composable<Route.EventDetail> {
+        composable<Route.EventDetail> { backStackEntry ->
             EventDetailScreen(
+                openReviews = backStackEntry.toRoute<Route.EventDetail>().openReviews,
                 onBack = dropUnlessResumed { navController.popBackStack() },
                 onBuyTicket = { idEvent, idKategori ->
                     navController.navigate(Route.Checkout(idEvent, idKategori)) { launchSingleTop = true }
@@ -170,7 +174,21 @@ fun GigsHubNavHost(
         }
 
         composable<Route.OrderDetail> {
-            OrderDetailScreen(onBack = dropUnlessResumed { navController.popBackStack() })
+            OrderDetailScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onOpenEvent = { id, openReviews ->
+                    navController.navigate(Route.EventDetail(id, openReviews)) { launchSingleTop = true }
+                },
+            )
+        }
+
+        composable<Route.MyReviews> {
+            MyReviewsScreen(
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onOpenEvent = { id ->
+                    navController.navigate(Route.EventDetail(id, openReviews = true)) { launchSingleTop = true }
+                },
+            )
         }
 
         composable<Route.OrganizerDashboard> {

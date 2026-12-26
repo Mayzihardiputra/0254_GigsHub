@@ -51,16 +51,18 @@ import com.example.gigshub.feature.event.components.EventInfoSection
 import com.example.gigshub.feature.event.components.LineupRow
 import com.example.gigshub.feature.event.components.TicketCategoryCard
 import com.example.gigshub.feature.order.manage.EventOrdersTab
+import com.example.gigshub.feature.review.event.OrganizerEventReviewsTab
 import com.example.gigshub.core.ui.list.SearchField
 import com.example.gigshub.core.ui.list.FilterChipRow
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
-private enum class DetailTab(val title: String) { INFO("Info"), LINEUP("Lineup"), TIKET("Tiket"), PESANAN("Pesanan") }
+private enum class DetailTab(val title: String) { INFO("Info"), LINEUP("Lineup"), TIKET("Tiket"), PESANAN("Pesanan"), ULASAN("Ulasan") }
 
 /**
  * Detail event milik Organizer: tab Info (tombol Ubah membuka formulir event), tab Lineup
- * (FR-19 s.d. FR-24), tab Tiket (kategori tiket, FR-25 s.d. FR-31), dan tab Pesanan ([EventOrdersTab]).
+ * (FR-19 s.d. FR-24), tab Tiket (kategori tiket, FR-25 s.d. FR-31), tab Pesanan ([EventOrdersTab]),
+ * dan tab Ulasan ([OrganizerEventReviewsTab]).
  */
 @Composable
 fun ManageEventDetailScreen(
@@ -104,6 +106,7 @@ fun ManageEventDetailScreen(
         onRetryLineups = viewModel::reloadLineups,
         onRetryTickets = viewModel::reloadTickets,
         ordersTab = { EventOrdersTab() },
+        reviewsTab = { OrganizerEventReviewsTab() },
     )
 }
 
@@ -124,8 +127,9 @@ private fun ManageEventDetailContent(
     onRetryEvent: () -> Unit,
     onRetryLineups: () -> Unit,
     onRetryTickets: () -> Unit,
-    /** Tab Pesanan punya ViewModel dan tombol Check-in sendiri, sehingga datanya baru dimuat saat tab dibuka. */
+    /** Tab Pesanan dan Ulasan punya ViewModel sendiri, sehingga datanya baru dimuat saat tab dibuka. */
     ordersTab: @Composable () -> Unit,
+    reviewsTab: @Composable () -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(DetailTab.INFO.ordinal) }
     val tab = DetailTab.entries[selectedTab]
@@ -144,7 +148,7 @@ private fun ManageEventDetailContent(
             when (tab) {
                 DetailTab.LINEUP -> ExtendedFloatingActionButton(onClick = onAddLineup) { Text("+ Tambah Lineup") }
                 DetailTab.TIKET -> ExtendedFloatingActionButton(onClick = onAddTicket) { Text("+ Tambah Tiket") }
-                DetailTab.INFO, DetailTab.PESANAN -> Unit
+                DetailTab.INFO, DetailTab.PESANAN, DetailTab.ULASAN -> Unit
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -165,6 +169,7 @@ private fun ManageEventDetailContent(
                     DetailTab.LINEUP -> LineupTab(uiState, onLineupQueryChange, onLineupClick, onRetryLineups)
                     DetailTab.TIKET -> TicketTab(uiState, onTicketQueryChange, onTicketStatusChange, onTicketClick, onRetryTickets)
                     DetailTab.PESANAN -> ordersTab()
+                    DetailTab.ULASAN -> reviewsTab()
                 }
             }
         }
@@ -175,6 +180,7 @@ private fun ManageEventDetailContent(
 private fun DetailTab.tabLabel(uiState: ManageEventDetailUiState): String {
     val count = when (this) {
         DetailTab.INFO, DetailTab.PESANAN -> null
+        DetailTab.ULASAN -> (uiState.event as? LoadState.Ready)?.data?.jumlahUlasan
         DetailTab.LINEUP -> (uiState.lineups as? LoadState.Ready)?.data?.size?.takeIf { uiState.lineupQuery.isBlank() }
         DetailTab.TIKET -> (uiState.tickets as? LoadState.Ready)?.data?.size
             ?.takeIf { uiState.ticketQuery.isBlank() && uiState.ticketStatus == null }
@@ -325,7 +331,7 @@ private fun ManageEventDetailPreview() {
             snackbarHostState = remember { SnackbarHostState() },
             onBack = {}, onEditEvent = {}, onAddLineup = {}, onLineupClick = {}, onLineupQueryChange = {},
             onAddTicket = {}, onTicketClick = {}, onTicketQueryChange = {}, onTicketStatusChange = {},
-            onRetryEvent = {}, onRetryLineups = {}, onRetryTickets = {}, ordersTab = {},
+            onRetryEvent = {}, onRetryLineups = {}, onRetryTickets = {}, ordersTab = {}, reviewsTab = {},
         )
     }
 }

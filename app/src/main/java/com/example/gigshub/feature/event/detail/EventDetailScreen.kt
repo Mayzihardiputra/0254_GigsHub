@@ -1,6 +1,7 @@
 package com.example.gigshub.feature.event.detail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,12 +11,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -24,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gigshub.core.ui.components.ErrorView
 import com.example.gigshub.core.ui.components.LoadingView
+import com.example.gigshub.core.ui.components.showLatest
 import com.example.gigshub.core.ui.theme.GigsHubTheme
 import com.example.gigshub.di.AppViewModelProvider
 import com.example.gigshub.domain.model.Event
@@ -35,16 +46,21 @@ import com.example.gigshub.feature.event.components.DetailSection
 import com.example.gigshub.feature.event.components.EventInfoSection
 import com.example.gigshub.feature.event.components.LineupRow
 import com.example.gigshub.feature.event.components.TicketCategoryCard
+import com.example.gigshub.feature.review.event.UserEventReviewsTab
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
-/** Layar Detail Event (User): info event, lineup, kategori tiket beserta status penjualan, dan rating (FR-14). */
+/** Layar Detail Event (User): tab Info (event, lineup, tiket, dan rating; FR-14) dan tab Ulasan ([UserEventReviewsTab]). */
 @Composable
 fun EventDetailScreen(
     onBack: () -> Unit,
     onBuyTicket: (idEvent: Long, idKategoriTiket: Long) -> Unit,
+    openReviews: Boolean = false,
     viewModel: EventDetailViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     // Sisa kuota dan status penjualan bisa berubah setelah memesan atau membatalkan tiket.
     LifecycleResumeEffect(viewModel) {
@@ -52,17 +68,38 @@ fun EventDetailScreen(
         onPauseOrDispose { }
     }
 
-    EventDetailContent(uiState = uiState, onBack = onBack, onRetry = viewModel::load, onBuyTicket = onBuyTicket)
+    EventDetailContent(
+        uiState = uiState,
+        snackbarHostState = snackbarHostState,
+        openReviews = openReviews,
+        onBack = onBack,
+        onRetry = viewModel::load,
+        onBuyTicket = onBuyTicket,
+        reviewsTab = {
+            UserEventReviewsTab(
+                onReviewMessage = { message ->
+                    viewModel.refresh() // rata-rata rating dan jumlah ulasan pada tab Info
+                    scope.launch { snackbarHostState.showLatest(message) }
+                },
+            )
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EventDetailContent(
     uiState: EventDetailUiState,
+    snackbarHostState: SnackbarHostState,
+    openReviews: Boolean,
     onBack: () -> Unit,
     onRetry: () -> Unit,
     onBuyTicket: (idEvent: Long, idKategoriTiket: Long) -> Unit,
+    /** Tab Ulasan punya ViewModel sendiri, sehingga datanya baru dimuat saat tab dibuka. */
+    reviewsTab: @Composable () -> Unit,
 ) {
+    var showReviews by rememberSaveable { mutableStateOf(openReviews) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -70,12 +107,25 @@ private fun EventDetailContent(
                 navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         val modifier = Modifier.padding(innerPadding).fillMaxSize()
         when (uiState) {
             EventDetailUiState.Loading -> LoadingView(modifier)
             is EventDetailUiState.Error -> ErrorView(uiState.message, onRetry, modifier)
-            is EventDetailUiState.Content -> EventDetailBody(uiState.event, onBuyTicket, modifier)
+            is EventDetailUiState.Content -> Column(modifier) {
+                PrimaryTabRow(selectedTabIndex = if (showReviews) 1 else 0) {
+                    Tab(selected = !showReviews, onClick = { showReviews = false }, text = { Text("Info") })
+                    Tab(
+                        selected = showReviews,
+                        onClick = { showReviews = true },
+                        text = { Text("Ulasan (${uiState.event.jumlahUlasan})") },
+                    )
+                }
+                Box(Modifier.weight(1f)) {
+                    if (showReviews) reviewsTab() else EventDetailBody(uiState.event, onBuyTicket, Modifier.fillMaxSize())
+                }
+            }
         }
     }
 }
@@ -145,5 +195,10 @@ private fun EventDetailPreview() {
             ),
         ),
     )
-    GigsHubTheme { EventDetailContent(EventDetailUiState.Content(event), onBack = {}, onRetry = {}, onBuyTicket = { _, _ -> }) }
+    GigsHubTheme {
+        EventDetailContent(
+            EventDetailUiState.Content(event), remember { SnackbarHostState() }, openReviews = false,
+            onBack = {}, onRetry = {}, onBuyTicket = { _, _ -> }, reviewsTab = {},
+        )
+    }
 }

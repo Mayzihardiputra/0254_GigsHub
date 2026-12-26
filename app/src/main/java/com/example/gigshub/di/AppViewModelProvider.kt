@@ -24,6 +24,9 @@ import com.example.gigshub.feature.order.detail.OrderDetailViewModel
 import com.example.gigshub.feature.home.OrganizerDashboardViewModel
 import com.example.gigshub.feature.order.history.MyOrdersViewModel
 import com.example.gigshub.feature.order.manage.EventOrdersViewModel
+import com.example.gigshub.feature.review.event.OrganizerEventReviewsViewModel
+import com.example.gigshub.feature.review.event.UserEventReviewsViewModel
+import com.example.gigshub.feature.review.mine.MyReviewsViewModel
 import com.example.gigshub.feature.profile.ProfileViewModel
 import com.example.gigshub.feature.ticket.form.TicketCategoryFormViewModel
 
@@ -53,6 +56,9 @@ object AppViewModelProvider {
         initializer { MyOrdersViewModel(container().orderRepository) }
         initializer { EventOrdersViewModel(createSavedStateHandle(), container().orderRepository) }
         initializer { OrganizerDashboardViewModel(container().orderRepository) }
+        initializer { UserEventReviewsViewModel(createSavedStateHandle(), container().reviewRepository) }
+        initializer { OrganizerEventReviewsViewModel(createSavedStateHandle(), container().reviewRepository) }
+        initializer { MyReviewsViewModel(container().reviewRepository) }
         initializer { ETicketListViewModel(container().eTicketRepository) }
         initializer { ETicketDetailViewModel(createSavedStateHandle(), container().eTicketRepository) }
         initializer {

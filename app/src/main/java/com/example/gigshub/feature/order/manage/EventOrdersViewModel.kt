@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.gigshub.core.common.Resource
 import com.example.gigshub.core.common.mapData
-import com.example.gigshub.core.ui.list.PagedListContent
 import com.example.gigshub.core.ui.list.PagedListUiState
 import com.example.gigshub.core.ui.list.PagedListViewModel
 import com.example.gigshub.domain.model.CheckInStatus
@@ -91,8 +90,7 @@ class EventOrdersViewModel private constructor(
             when (val result = orderRepository.checkIn(idEvent, state.kode)) {
                 is Resource.Success -> {
                     _checkIn.value = CheckInUiState(checkedIn = result.data)
-                    // Daftar yang gagal atau masih dimuat diulang dari awal supaya check-in ini pasti terlihat.
-                    if (uiState.value.content is PagedListContent.Content) refresh() else reload()
+                    refreshOrReload()
                 }
                 is Resource.Error -> _checkIn.update { it.copy(isSubmitting = false, error = result.message) }
             }

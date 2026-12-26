@@ -104,6 +104,11 @@ private fun OrganizerDashboardContent(
                 "Lihat pesanan masuk dan validasi E-Ticket: pilih event di Kelola Event, lalu buka tab Pesanan.",
                 onClick = onOpenManageEvents,
             )
+            FeatureCard(
+                "Ulasan Penonton",
+                "Baca rating dan komentar penonton: pilih event di Kelola Event, lalu buka tab Ulasan.",
+                onClick = onOpenManageEvents,
+            )
         }
     }
 }

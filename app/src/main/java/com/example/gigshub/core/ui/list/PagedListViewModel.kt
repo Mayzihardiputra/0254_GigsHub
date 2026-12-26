@@ -133,6 +133,14 @@ abstract class PagedListViewModel<T, F>(
         }
     }
 
+    /**
+     * Setelah data diubah pengguna: muat ulang diam-diam, atau dari awal bila daftar gagal/masih dimuat,
+     * supaya perubahannya pasti terlihat.
+     */
+    protected fun refreshOrReload() {
+        if (_uiState.value.content is PagedListContent.Content) refresh() else reload()
+    }
+
     private fun stopRefreshing() = _uiState.update { state ->
         val content = state.content as? PagedListContent.Content<T> ?: return@update state
         state.copy(content = content.copy(isRefreshing = false))
