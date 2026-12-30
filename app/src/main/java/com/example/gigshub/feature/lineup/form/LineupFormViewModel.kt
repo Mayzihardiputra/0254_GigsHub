@@ -69,12 +69,12 @@ class LineupFormViewModel(
         }
     }
 
-    /** Simbol pada nama artis, panggung, dan deskripsi dibuang saat diketik atau ditempel, disertai pesan penjelasan. */
+    /** Simbol pada nama artis, genre, panggung, dan deskripsi dibuang saat diketik atau ditempel, disertai pesan penjelasan. */
     fun onTextChange(field: LineupField, value: String) = _uiState.update { state ->
         val input = state.input
         val updated = when (field) {
             LineupField.NAMA_ARTIS -> input.copy(namaArtis = SymbolFilter.clean(value))
-            LineupField.GENRE -> input.copy(genre = value)
+            LineupField.GENRE -> input.copy(genre = SymbolFilter.clean(value))
             LineupField.PANGGUNG -> input.copy(panggung = SymbolFilter.clean(value))
             // Hanya angka yang diterima pada kolom urutan tampil.
             LineupField.URUTAN_TAMPIL -> input.copy(urutanTampil = value.filter(Char::isDigit).take(3))

@@ -69,6 +69,7 @@ object LineupFormValidator {
         if (input.deskripsi.trim().length > 2000) put(LineupField.DESKRIPSI, "Deskripsi maksimal 2000 karakter.")
         listOf(
             LineupField.NAMA_ARTIS to input.namaArtis,
+            LineupField.GENRE to input.genre,
             LineupField.PANGGUNG to input.panggung,
             LineupField.DESKRIPSI to input.deskripsi,
         ).forEach { (field, value) -> symbolError(field, value)?.let { putIfAbsent(field, it) } }
@@ -97,9 +98,10 @@ object LineupFormValidator {
             }
     }
 
-    /** Nama artis, panggung, dan deskripsi tidak boleh memakai simbol; kolom lain tidak diperiksa. */
+    /** Kolom teks lineup tidak boleh memakai simbol; waktu dan urutan tampil tidak diperiksa. */
     fun symbolError(field: LineupField, value: String): String? = when (field) {
         LineupField.NAMA_ARTIS -> SymbolFilter.error("Nama artis", value)
+        LineupField.GENRE -> SymbolFilter.error("Genre", value)
         LineupField.PANGGUNG -> SymbolFilter.error("Panggung", value)
         LineupField.DESKRIPSI -> SymbolFilter.error("Deskripsi", value)
         else -> null

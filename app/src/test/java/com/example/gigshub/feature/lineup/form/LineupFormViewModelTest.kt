@@ -99,12 +99,14 @@ class LineupFormViewModelTest {
         viewModel.onTextChange(LineupField.NAMA_ARTIS, "Band 21 A")
         assertNull(viewModel.uiState.value.errors[LineupField.NAMA_ARTIS])
 
+        viewModel.onTextChange(LineupField.GENRE, "R&B")
         viewModel.onTextChange(LineupField.PANGGUNG, "Stage #2")
         viewModel.onTextChange(LineupField.DESKRIPSI, "Tampil 100% (akustik)")
         val state = viewModel.uiState.value
+        assertEquals("RB", state.input.genre)
         assertEquals("Stage 2", state.input.panggung)
         assertEquals("Tampil 100 akustik", state.input.deskripsi)
-        assertEquals(setOf(LineupField.PANGGUNG, LineupField.DESKRIPSI), state.errors.keys)
+        assertEquals(setOf(LineupField.GENRE, LineupField.PANGGUNG, LineupField.DESKRIPSI), state.errors.keys)
     }
 
     @Test
