@@ -107,7 +107,7 @@ private fun ManageEventsContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding).fillMaxSize()) {
-            SearchField(uiState.query, onQueryChange, placeholder = EVENT_SEARCH_PLACEHOLDER)
+            SearchField(uiState.query, onQueryChange, placeholder = EVENT_SEARCH_PLACEHOLDER, modifier = Modifier.padding(top = 12.dp))
 
             FilterChipRow(
                 allLabel = "Semua",

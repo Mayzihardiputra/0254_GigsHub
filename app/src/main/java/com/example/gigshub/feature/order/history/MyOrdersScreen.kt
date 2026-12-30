@@ -113,7 +113,7 @@ private fun MyOrdersContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding).fillMaxSize()) {
-            SearchField(uiState.query, onQueryChange, placeholder = "Cari kode order atau judul event")
+            SearchField(uiState.query, onQueryChange, placeholder = "Cari kode order atau judul event", modifier = Modifier.padding(top = 12.dp))
             FilterChipRow(
                 allLabel = "Semua",
                 options = OrderStatus.entries,

@@ -95,7 +95,7 @@ private fun MyReviewsContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(Modifier.padding(innerPadding).fillMaxSize()) {
-            SearchField(uiState.query, onQueryChange, placeholder = "Cari isi komentar")
+            SearchField(uiState.query, onQueryChange, placeholder = "Cari isi komentar", modifier = Modifier.padding(top = 12.dp))
             RatingFilterRow(uiState.filter, onRatingFilterChange, Modifier.padding(top = 4.dp))
             PagedListBody(
                 content = uiState.content,

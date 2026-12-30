@@ -5,18 +5,28 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
+/**
+ * Semua peran warna yang dipakai komponen Material 3 diisi di sini. Peran yang tidak diisi akan memakai
+ * ungu atau abu-ungu bawaan Material.
+ */
 private val GigsHubColorScheme = lightColorScheme(
     primary = CoffeeBrown,
     onPrimary = Ivory,
+    // Tombol tambah (FAB) dan pemilih waktu.
+    primaryContainer = Latte,
+    onPrimaryContainer = Espresso,
+    inversePrimary = Latte,
 
     secondary = WarmMocha,
     onSecondary = Espresso,
-    // Dipakai komponen terpilih (mis. SegmentedButton); tanpa ini Material 3 memakai ungu bawaan.
+    // Komponen terpilih: SegmentedButton dan FilterChip.
     secondaryContainer = Latte,
     onSecondaryContainer = Espresso,
 
     tertiary = Latte,
     onTertiary = Espresso,
+    tertiaryContainer = Latte,
+    onTertiaryContainer = Espresso,
 
     background = Background,
     onBackground = TextPrimary,
@@ -26,16 +36,29 @@ private val GigsHubColorScheme = lightColorScheme(
 
     surfaceVariant = SurfaceVariant,
     onSurfaceVariant = TextSecondary,
+    surfaceTint = CoffeeBrown,
 
-    // Dipakai Card, Dialog, dan menu; tanpa ini Material 3 memakai abu-ungu bawaan.
+    // Card, Dialog, dan menu.
+    surfaceBright = Ivory,
+    surfaceDim = CreamBeige,
     surfaceContainerLowest = Ivory,
     surfaceContainerLow = Ivory,
     surfaceContainer = CreamBeige,
     surfaceContainerHigh = CreamBeige,
     surfaceContainerHighest = CreamBeige,
 
+    // Snackbar.
+    inverseSurface = Espresso,
+    inverseOnSurface = Ivory,
+
+    // outline: kolom isian, tombol, dan filter; outlineVariant: garis pemisah.
+    outline = Umber,
+    outlineVariant = Latte,
+
     error = Error,
-    onError = Ivory
+    onError = Ivory,
+    errorContainer = ErrorLight,
+    onErrorContainer = ErrorDark,
 )
 
 @Composable

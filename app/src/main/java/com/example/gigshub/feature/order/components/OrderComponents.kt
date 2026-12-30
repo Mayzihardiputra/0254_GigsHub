@@ -16,20 +16,20 @@ import androidx.compose.ui.unit.dp
 import com.example.gigshub.core.common.Formatters
 import com.example.gigshub.core.ui.theme.CoffeeBrown
 import com.example.gigshub.core.ui.theme.Error
+import com.example.gigshub.core.ui.theme.Latte
 import com.example.gigshub.core.ui.theme.Success
-import com.example.gigshub.core.ui.theme.WarmMocha
 import com.example.gigshub.domain.model.OrderStatus
 import com.example.gigshub.feature.event.components.StatusBadge
 import java.time.LocalDateTime
 
-/** Label status pesanan: Menunggu (cokelat), Lunas (hijau), Dibatalkan (merah), Kedaluwarsa (mocha). */
+/** Label status pesanan: Menunggu (cokelat), Lunas (hijau), Dibatalkan (merah), Kedaluwarsa (latte). */
 @Composable
 fun OrderStatusBadge(status: OrderStatus, modifier: Modifier = Modifier) {
     val color = when (status) {
         OrderStatus.MENUNGGU_PEMBAYARAN -> CoffeeBrown
         OrderStatus.LUNAS -> Success
         OrderStatus.DIBATALKAN -> Error
-        OrderStatus.KEDALUWARSA -> WarmMocha
+        OrderStatus.KEDALUWARSA -> Latte
     }
     StatusBadge(status.label, color, modifier)
 }

@@ -160,7 +160,7 @@ private fun ProfileDetail(user: User) {
     Text(
         text = if (user.role == UserRole.ORGANIZER) "Penyelenggara" else "Penonton",
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.secondary,
+        color = MaterialTheme.colorScheme.primary,
     )
     Spacer(Modifier.height(24.dp))
 
