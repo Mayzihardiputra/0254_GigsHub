@@ -101,17 +101,30 @@ class EventFormValidatorTest {
     }
 
     @Test
-    fun eventInformation_rejectsSymbolsButAcceptsNumbers() {
+    fun informationAndLocation_rejectSymbolsButAcceptNumbers() {
         "!@#\$%^&*()".forEach { symbol ->
             val errors = EventFormValidator.validate(
-                valid.copy(judul = "Rock${symbol}Night", deskripsi = "Seru$symbol", genre = "${symbol}Rock"), now,
+                valid.copy(
+                    judul = "Rock${symbol}Night", deskripsi = "Seru$symbol", genre = "${symbol}Rock",
+                    namaVenue = "Istora$symbol", kota = "Jakarta$symbol", alamatVenue = "Jl. Satu $symbol",
+                ),
+                now,
             )
             assertEquals("Judul tidak boleh memakai simbol !@#\$%^&*().", errors[EventField.JUDUL])
-            assertEquals(setOf(EventField.JUDUL, EventField.DESKRIPSI, EventField.GENRE), errors.keys)
+            assertEquals("Nama venue tidak boleh memakai simbol !@#\$%^&*().", errors[EventField.NAMA_VENUE])
+            assertEquals(
+                setOf(
+                    EventField.JUDUL, EventField.DESKRIPSI, EventField.GENRE,
+                    EventField.NAMA_VENUE, EventField.KOTA, EventField.ALAMAT_VENUE,
+                ),
+                errors.keys,
+            )
         }
-        assertTrue(
-            EventFormValidator.validate(valid.copy(judul = "Rock Night 2027: Hari ke-2", genre = "Pop 90-an"), now).isEmpty(),
+        val numbers = valid.copy(
+            judul = "Rock Night 2027: Hari ke-2", genre = "Pop 90-an",
+            namaVenue = "Hall 3", alamatVenue = "Jl. Tamansari No. 73, RT 01/RW 02",
         )
+        assertTrue(EventFormValidator.validate(numbers, now).isEmpty())
     }
 
     @Test

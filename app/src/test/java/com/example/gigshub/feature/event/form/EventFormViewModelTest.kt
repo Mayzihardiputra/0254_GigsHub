@@ -98,6 +98,16 @@ class EventFormViewModelTest {
         viewModel.onTextChange(EventField.JUDUL, "Rock 2027 A")
         assertFalse(EventField.JUDUL in viewModel.uiState.value.errors)
 
+        viewModel.onTextChange(EventField.NAMA_VENUE, "Hall (3)")
+        viewModel.onTextChange(EventField.KOTA, "Jakarta*")
+        viewModel.onTextChange(EventField.ALAMAT_VENUE, "Jl. Satu #1, RT 01/RW 02")
+        with(viewModel.uiState.value) {
+            assertEquals("Hall 3", input.namaVenue)
+            assertEquals("Jakarta", input.kota)
+            assertEquals("Jl. Satu 1, RT 01/RW 02", input.alamatVenue)
+            assertEquals(setOf(EventField.NAMA_VENUE, EventField.KOTA, EventField.ALAMAT_VENUE), errors.keys)
+        }
+
         // URL poster boleh memuat simbol seperti & dan %.
         viewModel.onTextChange(EventField.POSTER_URL, "https://a.id/p.jpg?x=1&y=%20")
         assertEquals("https://a.id/p.jpg?x=1&y=%20", viewModel.uiState.value.input.posterUrl)

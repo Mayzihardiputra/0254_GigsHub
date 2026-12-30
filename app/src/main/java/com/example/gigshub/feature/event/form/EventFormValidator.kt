@@ -48,11 +48,14 @@ object EventFormValidator {
     const val MAX_YEARS_AHEAD = 2L
     const val MAX_DURATION_DAYS = 14L
 
-    /** Kolom "Informasi Event" beserta labelnya; tidak boleh memakai simbol. */
+    /** Kolom "Informasi Event" dan "Lokasi" beserta labelnya; tidak boleh memakai simbol. URL poster dikecualikan. */
     private val symbolFreeFields = mapOf(
         EventField.JUDUL to "Judul",
         EventField.DESKRIPSI to "Deskripsi",
         EventField.GENRE to "Genre",
+        EventField.NAMA_VENUE to "Nama venue",
+        EventField.KOTA to "Kota",
+        EventField.ALAMAT_VENUE to "Alamat venue",
     )
 
     /** [saved] = jadwal yang tersimpan saat mengubah event; null untuk event baru. */
@@ -60,14 +63,17 @@ object EventFormValidator {
         required(EventField.JUDUL, "Judul", input.judul, 150)
         required(EventField.DESKRIPSI, "Deskripsi", input.deskripsi, 5000)
         required(EventField.GENRE, "Genre", input.genre, 50)
+        required(EventField.NAMA_VENUE, "Nama venue", input.namaVenue, 150)
+        required(EventField.KOTA, "Kota", input.kota, 100)
+        required(EventField.ALAMAT_VENUE, "Alamat venue", input.alamatVenue, 255)
         listOf(
             EventField.JUDUL to input.judul,
             EventField.DESKRIPSI to input.deskripsi,
             EventField.GENRE to input.genre,
+            EventField.NAMA_VENUE to input.namaVenue,
+            EventField.KOTA to input.kota,
+            EventField.ALAMAT_VENUE to input.alamatVenue,
         ).forEach { (field, value) -> symbolError(field, value)?.let { putIfAbsent(field, it) } }
-        required(EventField.NAMA_VENUE, "Nama venue", input.namaVenue, 150)
-        required(EventField.KOTA, "Kota", input.kota, 100)
-        required(EventField.ALAMAT_VENUE, "Alamat venue", input.alamatVenue, 255)
 
         val mulai = input.tanggalMulai
         val selesai = input.tanggalSelesai

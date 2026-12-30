@@ -70,7 +70,7 @@ class EventFormViewModel(
         }
     }
 
-    /** Simbol pada informasi event dibuang saat diketik atau ditempel, disertai pesan penjelasan. */
+    /** Simbol pada informasi dan lokasi event dibuang saat diketik atau ditempel, disertai pesan penjelasan. */
     fun onTextChange(field: EventField, typed: String) = _uiState.update { state ->
         val input = state.input
         val value = if (EventFormValidator.isSymbolFree(field)) SymbolFilter.clean(typed) else typed

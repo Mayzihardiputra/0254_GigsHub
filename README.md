@@ -240,7 +240,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Menambahkan progress bar penjualan pada setiap kategori tiket di halaman Organizer.
 - Membatasi percobaan login maksimal 5 kali per menit dengan pesan yang jelas di aplikasi.
 - Memperketat validasi pendaftaran: simbol pada nama dan email langsung ditolak saat diketik, serta kata sandi hanya boleh berisi 8 sampai 20 huruf atau angka.
-- Memperketat validasi event dan kategori tiket: simbol `!@#$%^&*()` pada judul, deskripsi, genre, dan nama kategori langsung ditolak saat diketik.
+- Memperketat validasi event dan kategori tiket: simbol `!@#$%^&*()` pada judul, deskripsi, genre, lokasi event, dan nama kategori langsung ditolak saat diketik.
 - Membatasi jadwal event: tanggal mulai tidak boleh sudah lewat dan maksimal 2 tahun ke depan, sedangkan tanggal selesai maksimal 14 hari setelah tanggal mulai.
 - Memperketat validasi lineup: simbol pada nama artis, genre, panggung, dan deskripsi langsung ditolak, dan waktu tampil hanya dapat dipilih di dalam jadwal event dengan pesan pada kolom yang salah.
 
