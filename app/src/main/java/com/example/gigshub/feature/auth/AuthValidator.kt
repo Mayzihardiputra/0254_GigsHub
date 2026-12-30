@@ -17,13 +17,41 @@ object AuthValidator {
     /** Nomor telepon: hanya angka 0-9, 8 sampai 20 digit. */
     private val PHONE_REGEX = Regex("^[0-9]{8,20}$")
 
+    /** Kata sandi: hanya huruf dan angka, tanpa simbol atau spasi. */
+    private val PASSWORD_REGEX = Regex("^[A-Za-z0-9]*$")
+
     const val PASSWORD_MIN = 8
-    const val PASSWORD_MAX = 64
+    const val PASSWORD_MAX = 20
+
+    private const val NAMA_SYMBOL_ERROR = "Nama hanya boleh berisi huruf dan spasi (tanpa simbol atau angka)."
+    private const val EMAIL_SYMBOL_ERROR = "Simbol yang diperbolehkan pada email hanya @ . _ -"
+
+    /** Membuang karakter yang tidak boleh ada pada nama; dipakai saat mengetik atau menempel. */
+    fun filterNama(value: String): String = value.filter { it.isLetter() || it in " .'-" }
+
+    /** Membuang karakter yang tidak boleh ada pada email; dipakai saat mengetik atau menempel. */
+    fun filterEmail(value: String): String =
+        value.filter { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it in "@._-" }
+
+    /** Pesan saat [value] yang diketik memuat karakter terlarang, supaya pengguna tahu kenapa tidak muncul. */
+    fun namaTypingError(value: String): String? = NAMA_SYMBOL_ERROR.takeIf { filterNama(value) != value }
+
+    fun emailTypingError(value: String): String? = EMAIL_SYMBOL_ERROR.takeIf { filterEmail(value) != value }
+
+    /**
+     * Pesan kata sandi yang langsung tampil saat mengetik. Karakternya sengaja tidak dibuang: kata sandi
+     * tersamar, sehingga pengguna bisa mengira simbolnya ikut tersimpan lalu gagal login.
+     */
+    fun passwordTypingError(password: String): String? = when {
+        !PASSWORD_REGEX.matches(password) -> "Kata sandi hanya boleh berisi huruf dan angka (tanpa simbol atau spasi)."
+        password.length > PASSWORD_MAX -> "Kata sandi maksimal $PASSWORD_MAX karakter."
+        else -> null
+    }
 
     fun validateNama(nama: String): String? = when {
         nama.isBlank() -> "Nama wajib diisi."
         nama.trim().length > 100 -> "Nama maksimal 100 karakter."
-        !NAMA_REGEX.matches(nama.trim()) -> "Nama hanya boleh berisi huruf dan spasi (tanpa simbol atau angka)."
+        !NAMA_REGEX.matches(nama.trim()) -> NAMA_SYMBOL_ERROR
         else -> null
     }
 
@@ -50,8 +78,8 @@ object AuthValidator {
 
     fun validatePassword(password: String): String? = when {
         password.isEmpty() -> "Kata sandi wajib diisi."
+        passwordTypingError(password) != null -> passwordTypingError(password)
         password.length < PASSWORD_MIN -> "Kata sandi minimal $PASSWORD_MIN karakter."
-        password.length > PASSWORD_MAX -> "Kata sandi maksimal $PASSWORD_MAX karakter."
         else -> null
     }
 

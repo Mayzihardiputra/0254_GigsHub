@@ -40,6 +40,7 @@ import com.example.gigshub.core.ui.components.PasswordTextField
 import com.example.gigshub.core.ui.theme.GigsHubTheme
 import com.example.gigshub.di.AppViewModelProvider
 import com.example.gigshub.domain.model.UserRole
+import com.example.gigshub.feature.auth.AuthValidator
 
 /** Layar Registrasi akun (FR-01 s.d. FR-03). */
 @Composable
@@ -145,7 +146,8 @@ private fun RegisterContent(
             keyboardType = KeyboardType.Number, enabled = enabled, // keyboard angka saja
         )
         PasswordTextField(
-            value = uiState.password, onValueChange = onPasswordChange, label = "Kata sandi (min. 8 karakter)",
+            value = uiState.password, onValueChange = onPasswordChange,
+            label = "Kata sandi (${AuthValidator.PASSWORD_MIN}–${AuthValidator.PASSWORD_MAX} huruf atau angka)",
             error = uiState.passwordError, enabled = enabled,
         )
         PasswordTextField(

@@ -37,13 +37,29 @@ class RegisterViewModel(
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
-    fun onNamaChange(value: String) = _uiState.update { it.copy(nama = value, namaError = null) }
-    fun onEmailChange(value: String) = _uiState.update { it.copy(email = value, emailError = null) }
+    /**
+     * Simbol dan angka yang diketik atau ditempel dibuang, disertai pesan penjelasan. Setelah karakter dibuang,
+     * TextField mengirim ulang teks yang sama; pesan dipertahankan sampai isinya benar-benar berubah.
+     */
+    fun onNamaChange(value: String) = _uiState.update {
+        it.copy(
+            nama = AuthValidator.filterNama(value),
+            namaError = AuthValidator.namaTypingError(value) ?: it.namaError.takeIf { _ -> value == it.nama },
+        )
+    }
+    fun onEmailChange(value: String) = _uiState.update {
+        it.copy(
+            email = AuthValidator.filterEmail(value),
+            emailError = AuthValidator.emailTypingError(value) ?: it.emailError.takeIf { _ -> value == it.email },
+        )
+    }
     /** Hanya angka yang diterima; huruf/simbol yang diketik atau ditempel otomatis dibuang (maks. 20 digit). */
     fun onNoTeleponChange(value: String) = _uiState.update {
         it.copy(noTelepon = value.filter { c -> c in '0'..'9' }.take(20), noTeleponError = null)
     }
-    fun onPasswordChange(value: String) = _uiState.update { it.copy(password = value, passwordError = null) }
+    fun onPasswordChange(value: String) = _uiState.update {
+        it.copy(password = value, passwordError = AuthValidator.passwordTypingError(value))
+    }
     fun onPasswordConfirmationChange(value: String) =
         _uiState.update { it.copy(passwordConfirmation = value, passwordConfirmationError = null) }
     fun onRoleChange(value: UserRole) = _uiState.update { it.copy(role = value) }
