@@ -28,6 +28,11 @@ class ProfileViewModel(
         loadProfile()
     }
 
+    /** Dipanggil setiap tab Profil tampil: hanya memuat ulang bila sebelumnya gagal. */
+    fun onShown() {
+        if (_uiState.value is ProfileUiState.Error) loadProfile()
+    }
+
     fun loadProfile() {
         _uiState.value = ProfileUiState.Loading
         viewModelScope.launch {

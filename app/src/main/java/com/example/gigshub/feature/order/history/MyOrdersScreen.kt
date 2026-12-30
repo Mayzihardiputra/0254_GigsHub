@@ -50,7 +50,6 @@ import java.time.LocalDateTime
 /** Layar Pesanan Saya (User): riwayat, pencarian, filter status, dan hapus dari riwayat (FR-34, FR-38, FR-39). */
 @Composable
 fun MyOrdersScreen(
-    onBack: () -> Unit,
     onOpenOrder: (idOrder: Long) -> Unit,
     viewModel: MyOrdersViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
@@ -60,7 +59,7 @@ fun MyOrdersScreen(
 
     // Status bisa berubah di detail pesanan (dibayar/dibatalkan) atau karena batas waktu lewat.
     LifecycleResumeEffect(viewModel) {
-        viewModel.refresh()
+        viewModel.onShown()
         onPauseOrDispose { }
     }
 
@@ -68,7 +67,6 @@ fun MyOrdersScreen(
         uiState = uiState,
         message = message,
         isDeleting = deletingId != null,
-        onBack = onBack,
         onOpenOrder = onOpenOrder,
         onQueryChange = viewModel::onQueryChange,
         onStatusFilterChange = viewModel::onStatusFilterChange,
@@ -85,7 +83,6 @@ private fun MyOrdersContent(
     uiState: MyOrdersUiState,
     message: String?,
     isDeleting: Boolean,
-    onBack: () -> Unit,
     onOpenOrder: (Long) -> Unit,
     onQueryChange: (String) -> Unit,
     onStatusFilterChange: (OrderStatus?) -> Unit,
@@ -105,10 +102,7 @@ private fun MyOrdersContent(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Pesanan Saya") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-            )
+            TopAppBar(title = { Text("Pesanan Saya") })
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
@@ -222,7 +216,7 @@ private fun MyOrdersPreview() {
                     canLoadMore = false,
                 ),
             ),
-            message = null, isDeleting = false, onBack = {}, onOpenOrder = {}, onQueryChange = {},
+            message = null, isDeleting = false, onOpenOrder = {}, onQueryChange = {},
             onStatusFilterChange = {}, onRetry = {}, onLoadMore = {}, onDelete = {}, onMessageShown = {},
         )
     }

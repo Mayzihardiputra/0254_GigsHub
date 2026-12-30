@@ -68,6 +68,7 @@ abstract class PagedListViewModel<T, F>(
     private val reloadCounter = MutableStateFlow(0)
 
     private var currentPage = 1
+    private var hasBeenShown = false
     private var loadMoreJob: Job? = null
     private var refreshJob: Job? = null
 
@@ -131,6 +132,18 @@ abstract class PagedListViewModel<T, F>(
             )
             _uiState.update { it.copy(content = refreshed) }
         }
+    }
+
+    /**
+     * Dipanggil setiap layar daftar tampil: perbarui diam-diam, atau coba lagi bila sebelumnya gagal dimuat.
+     * Saat pertama tampil dilewati, karena daftar memang baru saja dimuat.
+     */
+    fun onShown() {
+        if (!hasBeenShown) {
+            hasBeenShown = true
+            return
+        }
+        if (_uiState.value.content is PagedListContent.Error) reload() else refresh()
     }
 
     /**

@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gigshub.core.common.Formatters
@@ -47,14 +48,18 @@ import java.time.LocalDateTime
 /** Layar E-Ticket Offline (User): daftar E-Ticket yang tersimpan di perangkat (FR-49, FR-51). */
 @Composable
 fun ETicketListScreen(
-    onBack: () -> Unit,
     onOpenTicket: (kodeETicket: String) -> Unit,
     viewModel: ETicketListViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // E-Ticket bisa baru disimpan dari detail pesanan sejak tab ini terakhir dibuka.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
+
     ETicketListContent(
         uiState = uiState,
-        onBack = onBack,
         onOpenTicket = onOpenTicket,
         onRetry = viewModel::load,
         onDelete = viewModel::delete,
@@ -66,7 +71,6 @@ fun ETicketListScreen(
 @Composable
 private fun ETicketListContent(
     uiState: ETicketListUiState,
-    onBack: () -> Unit,
     onOpenTicket: (String) -> Unit,
     onRetry: () -> Unit,
     onDelete: (String) -> Unit,
@@ -83,10 +87,7 @@ private fun ETicketListContent(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("E-Ticket Offline") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-            )
+            TopAppBar(title = { Text("E-Ticket Offline") })
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
@@ -173,7 +174,7 @@ private fun ETicketListPreview() {
             uiState = ETicketListUiState(
                 LoadState.Ready(listOf(SavedETicket(ticket.kodeETicket, ticket), SavedETicket("ETK-00000000", null))),
             ),
-            onBack = {}, onOpenTicket = {}, onRetry = {}, onDelete = {}, onMessageShown = {},
+            onOpenTicket = {}, onRetry = {}, onDelete = {}, onMessageShown = {},
         )
     }
 }

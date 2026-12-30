@@ -39,7 +39,6 @@ import com.example.gigshub.feature.order.components.StatTile
 @Composable
 fun OrganizerDashboardScreen(
     nama: String,
-    onOpenProfile: () -> Unit,
     onOpenManageEvents: () -> Unit,
     viewModel: OrganizerDashboardViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
@@ -50,7 +49,7 @@ fun OrganizerDashboardScreen(
         onPauseOrDispose { }
     }
 
-    OrganizerDashboardContent(nama, summary, onOpenProfile, onOpenManageEvents, onRetrySummary = viewModel::refresh)
+    OrganizerDashboardContent(nama, summary, onOpenManageEvents, onRetrySummary = viewModel::refresh)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,16 +57,12 @@ fun OrganizerDashboardScreen(
 private fun OrganizerDashboardContent(
     nama: String,
     summary: LoadState<OrganizerSummary>,
-    onOpenProfile: () -> Unit,
     onOpenManageEvents: () -> Unit,
     onRetrySummary: () -> Unit,
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Dashboard Organizer") },
-                actions = { TextButton(onClick = onOpenProfile) { Text("Profil") } },
-            )
+            TopAppBar(title = { Text("Dashboard Organizer") })
         },
     ) { innerPadding ->
         Column(
@@ -85,28 +80,9 @@ private fun OrganizerDashboardContent(
             )
             SummarySection(summary, onRetrySummary)
             FeatureCard(
-                "Kelola Event",
-                "Buat, ubah, publikasikan, dan hapus event konser.",
-                onClick = onOpenManageEvents,
-            )
-            FeatureCard(
-                "Lineup Artis",
-                "Atur daftar artis dan jadwal tampil: pilih event di Kelola Event, lalu buka tab Lineup.",
-                onClick = onOpenManageEvents,
-            )
-            FeatureCard(
-                "Kategori Tiket",
-                "Atur harga, kuota, dan periode penjualan: pilih event di Kelola Event, lalu buka tab Tiket.",
-                onClick = onOpenManageEvents,
-            )
-            FeatureCard(
-                "Pesanan & Check-in",
-                "Lihat pesanan masuk dan validasi E-Ticket: pilih event di Kelola Event, lalu buka tab Pesanan.",
-                onClick = onOpenManageEvents,
-            )
-            FeatureCard(
-                "Ulasan Penonton",
-                "Baca rating dan komentar penonton: pilih event di Kelola Event, lalu buka tab Ulasan.",
+                "Atur event-mu",
+                "Lineup artis, kategori tiket, pesanan dan check-in, serta ulasan penonton diatur per event: " +
+                    "buka Kelola Event, lalu pilih event-nya.",
                 onClick = onOpenManageEvents,
             )
         }
@@ -151,7 +127,7 @@ private fun OrganizerDashboardPreview() {
         OrganizerDashboardContent(
             nama = "Organizer GigsHub",
             summary = LoadState.Ready(OrganizerSummary(jumlahEvent = 5, orders = OrderSummary(12, 6_250_000.0, 4))),
-            onOpenProfile = {}, onOpenManageEvents = {}, onRetrySummary = {},
+            onOpenManageEvents = {}, onRetrySummary = {},
         )
     }
 }

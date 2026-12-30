@@ -92,6 +92,27 @@ class CatalogViewModelTest {
 
     // ===== Fake =====
 
+    @Test
+    fun onShown_retriesAfterError_andOnlyRefreshesQuietlyWhenLoaded() = runTest(dispatcher) {
+        repository.offline = true
+        val viewModel = CatalogViewModel(repository)
+        advanceUntilIdle()
+        viewModel.onShown() // tampil pertama kali: tidak ada permintaan ganda
+        advanceUntilIdle()
+        assertEquals(1, repository.calls.size)
+        assertTrue(viewModel.uiState.value.content is PagedListContent.Error)
+
+        repository.offline = false
+        viewModel.onShown()
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.content is PagedListContent.Content)
+
+        repository.offline = true
+        viewModel.onShown()
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.content is PagedListContent.Content)
+    }
+
     private data class Call(val query: String?, val genre: String?, val kota: String?, val page: Int)
 
     private class FakeEventRepository : EventRepository {

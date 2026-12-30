@@ -36,12 +36,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gigshub.core.ui.theme.GigsHubTheme
 import com.example.gigshub.di.AppViewModelProvider
 import com.example.gigshub.domain.model.User
 import com.example.gigshub.domain.model.UserRole
+import com.example.gigshub.feature.home.FeatureCard
 
 /**
  * Layar Profil: menampilkan data akun dari server dan tombol Logout (FR-09).
@@ -49,16 +51,24 @@ import com.example.gigshub.domain.model.UserRole
  */
 @Composable
 fun ProfileScreen(
-    onBack: () -> Unit,
+    /** null bila peran ini tidak memiliki ulasan (Organizer). */
+    onOpenReviews: (() -> Unit)?,
     onLogout: () -> Unit,
     isLoggingOut: Boolean,
     viewModel: ProfileViewModel = viewModel(factory = AppViewModelProvider.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Profil yang gagal dimuat (mis. saat offline) dicoba lagi ketika tab dibuka kembali.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onShown()
+        onPauseOrDispose { }
+    }
+
     ProfileContent(
         uiState = uiState,
+        onOpenReviews = onOpenReviews,
         isLoggingOut = isLoggingOut,
-        onBack = onBack,
         onRetry = viewModel::loadProfile,
         onLogout = onLogout,
     )
@@ -69,7 +79,7 @@ fun ProfileScreen(
 private fun ProfileContent(
     uiState: ProfileUiState,
     isLoggingOut: Boolean,
-    onBack: () -> Unit,
+    onOpenReviews: (() -> Unit)?,
     onRetry: () -> Unit,
     onLogout: () -> Unit,
 ) {
@@ -77,10 +87,7 @@ private fun ProfileContent(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Profil") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-            )
+            TopAppBar(title = { Text("Profil") })
         },
     ) { innerPadding ->
         Column(
@@ -105,6 +112,15 @@ private fun ProfileContent(
                 }
 
                 is ProfileUiState.Success -> ProfileDetail(uiState.user)
+            }
+
+            if (onOpenReviews != null) {
+                Spacer(Modifier.height(16.dp))
+                FeatureCard(
+                    "Ulasan Saya",
+                    "Lihat, ubah, atau hapus ulasan untuk konser yang sudah kamu tonton.",
+                    onClick = onOpenReviews,
+                )
             }
 
             Spacer(Modifier.height(32.dp))
@@ -191,7 +207,7 @@ private fun ProfilePreview() {
             uiState = ProfileUiState.Success(
                 User(1, "Budi Santoso", "budi@gmail.com", "081234567890", UserRole.USER)
             ),
-            isLoggingOut = false, onBack = {}, onRetry = {}, onLogout = {},
+            isLoggingOut = false, onOpenReviews = {}, onRetry = {}, onLogout = {},
         )
     }
 }

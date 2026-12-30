@@ -22,6 +22,7 @@ import com.example.gigshub.feature.lineup.form.LineupFormViewModel
 import com.example.gigshub.feature.order.checkout.CheckoutViewModel
 import com.example.gigshub.feature.order.detail.OrderDetailViewModel
 import com.example.gigshub.feature.home.OrganizerDashboardViewModel
+import com.example.gigshub.feature.home.UserHomeViewModel
 import com.example.gigshub.feature.order.history.MyOrdersViewModel
 import com.example.gigshub.feature.order.manage.EventOrdersViewModel
 import com.example.gigshub.feature.review.event.OrganizerEventReviewsViewModel
@@ -55,6 +56,7 @@ object AppViewModelProvider {
         }
         initializer { MyOrdersViewModel(container().orderRepository) }
         initializer { EventOrdersViewModel(createSavedStateHandle(), container().orderRepository) }
+        initializer { UserHomeViewModel(container().eventRepository) }
         initializer { OrganizerDashboardViewModel(container().orderRepository) }
         initializer { UserEventReviewsViewModel(createSavedStateHandle(), container().reviewRepository) }
         initializer { OrganizerEventReviewsViewModel(createSavedStateHandle(), container().reviewRepository) }

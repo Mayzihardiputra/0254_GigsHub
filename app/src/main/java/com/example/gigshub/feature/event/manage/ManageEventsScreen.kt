@@ -9,7 +9,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gigshub.core.ui.components.EmptyView
@@ -37,7 +37,6 @@ import java.time.LocalDateTime
 /** Layar Kelola Event (Organizer): Read + Search + filter status (FR-13, FR-17, FR-18). */
 @Composable
 fun ManageEventsScreen(
-    onBack: () -> Unit,
     onCreateEvent: () -> Unit,
     onOpenEvent: (idEvent: Long) -> Unit,
     /** Pesan dari formulir (mis. "Event berhasil dihapus."); daftar dimuat ulang lalu pesan ditampilkan. */
@@ -51,6 +50,12 @@ fun ManageEventsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    // Isi tab disimpan saat berpindah tab, jadi daftar diperbarui setiap kali tampil lagi.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onShown()
+        onPauseOrDispose { }
+    }
 
     LaunchedEffect(reloadRequested) {
         if (reloadRequested) {
@@ -71,7 +76,6 @@ fun ManageEventsScreen(
     ManageEventsContent(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
-        onBack = onBack,
         onCreateEvent = onCreateEvent,
         onEventClick = onOpenEvent,
         onQueryChange = viewModel::onQueryChange,
@@ -86,7 +90,6 @@ fun ManageEventsScreen(
 private fun ManageEventsContent(
     uiState: ManageEventsUiState,
     snackbarHostState: SnackbarHostState,
-    onBack: () -> Unit,
     onCreateEvent: () -> Unit,
     onEventClick: (Long) -> Unit,
     onQueryChange: (String) -> Unit,
@@ -96,10 +99,7 @@ private fun ManageEventsContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Kelola Event") },
-                navigationIcon = { TextButton(onClick = onBack) { Text("Kembali") } },
-            )
+            TopAppBar(title = { Text("Kelola Event") })
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = onCreateEvent) { Text("+ Tambah Event") }
@@ -158,7 +158,7 @@ private fun ManageEventsPreview() {
                 ),
             ),
             snackbarHostState = remember { SnackbarHostState() },
-            onBack = {}, onCreateEvent = {}, onEventClick = {},
+            onCreateEvent = {}, onEventClick = {},
             onQueryChange = {}, onStatusFilterChange = {}, onRetry = {}, onLoadMore = {},
         )
     }

@@ -56,6 +56,7 @@ class ETicketTest {
         repository.saved["ETK-A"] = testTicket("ETK-A")
         repository.saved["ETK-B"] = null // berkas rusak
         val viewModel = ETicketListViewModel(repository)
+        viewModel.refresh()
         advanceUntilIdle()
 
         viewModel.delete("ETK-B")
@@ -71,9 +72,23 @@ class ETicketTest {
     fun list_showsErrorWhenFilesCannotBeRead() = runTest(dispatcher) {
         repository.error = Resource.Error("Gagal membaca E-Ticket di perangkat.")
         val viewModel = ETicketListViewModel(repository)
+        viewModel.refresh()
         advanceUntilIdle()
 
         assertEquals(LoadState.Error("Gagal membaca E-Ticket di perangkat."), viewModel.uiState.value.tickets)
+    }
+
+    @Test
+    fun list_showsTicketSavedAfterTabWasOpened() = runTest(dispatcher) {
+        val viewModel = ETicketListViewModel(repository)
+        viewModel.refresh()
+        advanceUntilIdle()
+
+        repository.saved["ETK-A"] = testTicket("ETK-A")
+        viewModel.refresh() // tab dibuka lagi
+        advanceUntilIdle()
+
+        assertEquals(1, (viewModel.uiState.value.tickets as LoadState.Ready).data.size)
     }
 
     @Test

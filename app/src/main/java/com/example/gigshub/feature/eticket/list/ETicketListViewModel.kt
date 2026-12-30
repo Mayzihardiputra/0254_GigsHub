@@ -28,13 +28,15 @@ class ETicketListViewModel(
     private val _uiState = MutableStateFlow(ETicketListUiState())
     val uiState: StateFlow<ETicketListUiState> = _uiState.asStateFlow()
 
-    init {
-        load()
+    /** Dipanggil setiap tab E-Ticket tampil; daftar lama tetap terlihat sampai berkas selesai dibaca. */
+    fun refresh() {
+        viewModelScope.launch { reloadList() }
     }
 
+    /** Coba Lagi. */
     fun load() {
         _uiState.update { it.copy(tickets = LoadState.Loading) }
-        viewModelScope.launch { reloadList() }
+        refresh()
     }
 
     fun delete(kodeETicket: String) {

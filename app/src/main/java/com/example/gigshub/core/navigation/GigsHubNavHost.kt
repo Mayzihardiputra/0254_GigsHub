@@ -1,5 +1,11 @@
 package com.example.gigshub.core.navigation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,8 +16,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.gigshub.di.AppViewModelProvider
@@ -70,8 +78,45 @@ fun GigsHubNavHost(
         }
     }
 
-    val nama = (sessionState as? SessionState.LoggedIn)?.session?.nama.orEmpty()
+    val session = (sessionState as? SessionState.LoggedIn)?.session
+    val nama = session?.nama.orEmpty()
 
+    val tabs = session?.let { bottomTabsFor(it.role) }.orEmpty()
+    val currentEntry by navController.currentBackStackEntryAsState()
+    val selectedTab = tabs.current(currentEntry?.destination)
+    val openTab = { route: Route -> tabs.firstOrNull()?.let { navController.openTab(route, home = it.route) } ?: Unit }
+
+    Column(modifier) {
+        GigsHubNavGraph(
+            navController = navController,
+            appViewModel = appViewModel,
+            nama = nama,
+            role = session?.role,
+            isLoggingOut = isLoggingOut,
+            onOpenTab = openTab,
+            // Ruang tombol sistem sudah dipakai menu bawah, jadi layar di atasnya tidak menambahkannya lagi.
+            modifier = Modifier.weight(1f).then(
+                if (selectedTab != null) {
+                    Modifier.consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Bottom))
+                } else {
+                    Modifier
+                },
+            ),
+        )
+        if (selectedTab != null) GigsHubBottomBar(tabs, selectedTab, onSelect = { openTab(it.route) })
+    }
+}
+
+@Composable
+private fun GigsHubNavGraph(
+    navController: NavHostController,
+    appViewModel: AppViewModel,
+    nama: String,
+    role: UserRole?,
+    isLoggingOut: Boolean,
+    onOpenTab: (Route) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     NavHost(
         navController = navController,
         startDestination = Route.Splash,
@@ -117,17 +162,13 @@ fun GigsHubNavHost(
         composable<Route.UserHome> {
             UserHomeScreen(
                 nama = nama,
-                onOpenProfile = { navController.openProfile() },
-                onOpenCatalog = { navController.navigate(Route.Catalog) { launchSingleTop = true } },
-                onOpenOrders = { navController.navigate(Route.MyOrders) { launchSingleTop = true } },
-                onOpenETickets = { navController.navigate(Route.ETickets) { launchSingleTop = true } },
-                onOpenReviews = { navController.navigate(Route.MyReviews) { launchSingleTop = true } },
+                onOpenEvent = { id -> navController.navigate(Route.EventDetail(id)) { launchSingleTop = true } },
+                onOpenCatalog = { onOpenTab(Route.Catalog) },
             )
         }
 
         composable<Route.Catalog> {
             CatalogScreen(
-                onBack = dropUnlessResumed { navController.popBackStack() },
                 onOpenEvent = { id -> navController.navigate(Route.EventDetail(id)) { launchSingleTop = true } },
             )
         }
@@ -157,14 +198,12 @@ fun GigsHubNavHost(
 
         composable<Route.MyOrders> {
             MyOrdersScreen(
-                onBack = dropUnlessResumed { navController.popBackStack() },
                 onOpenOrder = { id -> navController.navigate(Route.OrderDetail(id)) { launchSingleTop = true } },
             )
         }
 
         composable<Route.ETickets> {
             ETicketListScreen(
-                onBack = dropUnlessResumed { navController.popBackStack() },
                 onOpenTicket = { kode -> navController.navigate(Route.ETicketDetail(kode)) { launchSingleTop = true } },
             )
         }
@@ -194,8 +233,7 @@ fun GigsHubNavHost(
         composable<Route.OrganizerDashboard> {
             OrganizerDashboardScreen(
                 nama = nama,
-                onOpenProfile = { navController.openProfile() },
-                onOpenManageEvents = { navController.navigate(Route.ManageEvents) { launchSingleTop = true } },
+                onOpenManageEvents = { onOpenTab(Route.ManageEvents) },
             )
         }
 
@@ -210,7 +248,6 @@ fun GigsHubNavHost(
                 .collectAsStateWithLifecycle()
 
             ManageEventsScreen(
-                onBack = dropUnlessResumed { navController.popBackStack() },
                 reloadRequested = eventsChanged,
                 onReloadHandled = { savedState[KEY_EVENTS_CHANGED] = false },
                 onCreateEvent = dropUnlessResumed { navController.navigate(Route.CreateEvent) },
@@ -295,8 +332,12 @@ fun GigsHubNavHost(
 
         composable<Route.Profile> {
             ProfileScreen(
-                // dropUnlessResumed: cegah tombol Kembali ditekan dua kali sehingga Home ikut tertutup
-                onBack = dropUnlessResumed { navController.popBackStack() },
+                // Ulasan hanya dibuat oleh User (penonton).
+                onOpenReviews = if (role == UserRole.USER) {
+                    { navController.navigate(Route.MyReviews) { launchSingleTop = true } }
+                } else {
+                    null
+                },
                 onLogout = appViewModel::logout,
                 isLoggingOut = isLoggingOut,
             )
@@ -333,16 +374,13 @@ private fun NavController.returnToManageEvents(message: String) {
     popBackStack<Route.ManageEvents>(inclusive = false)
 }
 
-private fun NavController.openProfile() {
-    navigate(Route.Profile) { launchSingleTop = true }
-}
-
 /** Halaman yang boleh dibuka tanpa login. */
 private fun NavDestination.isPublic(): Boolean =
     hasRoute<Route.Splash>() || hasRoute<Route.Login>() || hasRoute<Route.Register>()
 
 /** Masuk ke halaman utama sesuai peran dan buang seluruh riwayat (Back tidak kembali ke Login). */
 private fun NavController.navigateToHome(role: UserRole) {
+    clearSavedTabs()
     navigate(Route.homeFor(role)) {
         popUpTo(graph.id) { inclusive = true }
     }
@@ -350,6 +388,7 @@ private fun NavController.navigateToHome(role: UserRole) {
 
 /** Kembali ke Login dan buang seluruh riwayat halaman yang butuh login. */
 fun NavController.navigateToLogin(message: String? = null) {
+    clearSavedTabs()
     navigate(Route.Login) {
         popUpTo(graph.id) { inclusive = true }
     }

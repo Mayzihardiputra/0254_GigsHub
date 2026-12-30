@@ -229,6 +229,9 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Menerapkan palet Coffee Aesthetic pada seluruh komponen Material 3, sehingga tidak ada lagi warna bawaan yang tampil pada tombol, kartu, dialog, dan formulir.
 - Memperjelas teks pada label status agar lebih mudah dibaca.
 - Merapikan jarak kolom pencarian pada halaman daftar dan menyesuaikan warna bilah status perangkat.
+- Memindahkan menu utama ke navigasi bawah (Bottom Navigation): Beranda, Jelajahi, Pesanan, E-Ticket, dan Profil untuk User, serta Dasbor, Kelola Event, dan Profil untuk Organizer.
+- Mengubah Beranda User menjadi halaman iklan festival yang tersedia. Banner bergeser otomatis dan dapat ditekan untuk membuka detail event serta membeli tiket.
+- Memindahkan menu Ulasan Saya ke halaman Profil.
 
 **Penyesuaian dengan SRS:**
 
@@ -236,6 +239,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Menambahkan filter panggung pada tab Lineup Organizer.
 - Menambahkan progress bar penjualan pada setiap kategori tiket di halaman Organizer.
 - Membatasi percobaan login maksimal 5 kali per menit dengan pesan yang jelas di aplikasi.
+- Memperketat validasi pendaftaran: simbol pada nama dan email langsung ditolak saat diketik, serta kata sandi hanya boleh berisi 8 sampai 20 huruf atau angka.
 
 **Perbaikan Backend:**
 
@@ -248,7 +252,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Menguji alur User: registrasi, mencari event, memesan, membayar, dan membatalkan pesanan, membuka E-Ticket, hingga menulis ulasan.
 - Menguji kondisi khusus: dua User memperebutkan sisa tiket yang sama, pesanan melewati batas pembayaran, E-Ticket dipakai dua kali, tidak ada koneksi internet, dan sesi login berakhir.
 - Menguji tampilan saat layar diputar dan saat ukuran huruf perangkat diperbesar.
-- Menjalankan seluruh pengujian otomatis dengan hasil 142 unit test Android dan 94 test backend berhasil.
+- Menjalankan seluruh pengujian otomatis dengan hasil 156 unit test Android dan 95 test backend berhasil.
 
 **Teknologi yang Digunakan:**
 - Kotlin dan Jetpack Compose (Material 3)
