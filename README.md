@@ -240,6 +240,8 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Menambahkan progress bar penjualan pada setiap kategori tiket di halaman Organizer.
 - Membatasi percobaan login maksimal 5 kali per menit dengan pesan yang jelas di aplikasi.
 - Memperketat validasi pendaftaran: simbol pada nama dan email langsung ditolak saat diketik, serta kata sandi hanya boleh berisi 8 sampai 20 huruf atau angka.
+- Memperketat validasi event dan kategori tiket: simbol `!@#$%^&*()` pada judul, deskripsi, genre, dan nama kategori langsung ditolak saat diketik.
+- Membatasi jadwal event: tanggal mulai tidak boleh sudah lewat dan maksimal 2 tahun ke depan, sedangkan tanggal selesai maksimal 14 hari setelah tanggal mulai.
 
 **Perbaikan Backend:**
 
@@ -252,7 +254,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Menguji alur User: registrasi, mencari event, memesan, membayar, dan membatalkan pesanan, membuka E-Ticket, hingga menulis ulasan.
 - Menguji kondisi khusus: dua User memperebutkan sisa tiket yang sama, pesanan melewati batas pembayaran, E-Ticket dipakai dua kali, tidak ada koneksi internet, dan sesi login berakhir.
 - Menguji tampilan saat layar diputar dan saat ukuran huruf perangkat diperbesar.
-- Menjalankan seluruh pengujian otomatis dengan hasil 156 unit test Android dan 95 test backend berhasil.
+- Menjalankan seluruh pengujian otomatis dengan hasil 163 unit test Android dan 99 test backend berhasil.
 
 **Teknologi yang Digunakan:**
 - Kotlin dan Jetpack Compose (Material 3)

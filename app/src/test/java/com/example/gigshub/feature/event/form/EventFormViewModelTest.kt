@@ -85,6 +85,51 @@ class EventFormViewModelTest {
     }
 
     @Test
+    fun typingSymbols_removesThemAndExplainsWhy() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+
+        viewModel.onTextChange(EventField.JUDUL, "Rock 2027!")
+        assertEquals("Rock 2027", viewModel.uiState.value.input.judul)
+        assertEquals("Judul tidak boleh memakai simbol !@#\$%^&*().", viewModel.uiState.value.errors[EventField.JUDUL])
+
+        // TextField mengirim ulang teks yang sama: pesan tetap ada, lalu hilang setelah isinya berubah.
+        viewModel.onTextChange(EventField.JUDUL, "Rock 2027")
+        assertTrue(EventField.JUDUL in viewModel.uiState.value.errors)
+        viewModel.onTextChange(EventField.JUDUL, "Rock 2027 A")
+        assertFalse(EventField.JUDUL in viewModel.uiState.value.errors)
+
+        // URL poster boleh memuat simbol seperti & dan %.
+        viewModel.onTextChange(EventField.POSTER_URL, "https://a.id/p.jpg?x=1&y=%20")
+        assertEquals("https://a.id/p.jpg?x=1&y=%20", viewModel.uiState.value.input.posterUrl)
+    }
+
+    @Test
+    fun pickingInvalidDates_showsErrorsImmediately() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+
+        viewModel.onTanggalMulaiChange(now.minusHours(1))
+        assertEquals(
+            "Tanggal mulai harus setelah waktu sekarang.",
+            viewModel.uiState.value.errors[EventField.TANGGAL_MULAI],
+        )
+
+        viewModel.onTanggalMulaiChange(now.plusDays(1))
+        assertTrue(viewModel.uiState.value.errors.isEmpty())
+        assertEquals(now.plusDays(1).plusHours(3), viewModel.uiState.value.input.tanggalSelesai)
+
+        viewModel.onTanggalSelesaiChange(now.plusDays(16))
+        assertEquals(
+            "Tanggal selesai maksimal 14 hari setelah tanggal mulai.",
+            viewModel.uiState.value.errors[EventField.TANGGAL_SELESAI],
+        )
+
+        // Tanggal selesai pilihan sendiri tidak ikut bergeser; pesannya hilang setelah jaraknya sesuai.
+        viewModel.onTanggalMulaiChange(now.plusDays(3))
+        assertEquals(now.plusDays(16), viewModel.uiState.value.input.tanggalSelesai)
+        assertTrue(viewModel.uiState.value.errors.isEmpty())
+    }
+
+    @Test
     fun create_serverValidationErrorIsShownOnField() = runTest(dispatcher) {
         repository.saveError = Resource.Error(
             message = "Data yang dikirim tidak valid.",

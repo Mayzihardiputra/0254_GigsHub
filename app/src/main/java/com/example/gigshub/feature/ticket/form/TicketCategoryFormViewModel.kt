@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gigshub.core.common.Resource
+import com.example.gigshub.core.common.SymbolFilter
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.TicketCategoryForm
 import com.example.gigshub.domain.repository.EventRepository
@@ -71,18 +72,21 @@ class TicketCategoryFormViewModel(
         }
     }
 
+    /** Simbol pada nama dan deskripsi dibuang saat diketik atau ditempel, disertai pesan penjelasan. */
     fun onTextChange(field: TicketCategoryField, value: String) = _uiState.update { state ->
         val input = state.input
         val updated = when (field) {
-            TicketCategoryField.NAMA_KATEGORI -> input.copy(namaKategori = value)
+            TicketCategoryField.NAMA_KATEGORI -> input.copy(namaKategori = SymbolFilter.clean(value))
             // Kolom angka hanya menerima digit; panjang dibatasi sesuai nilai maksimal backend.
             TicketCategoryField.HARGA -> input.copy(harga = value.digitsOnly(10))
             TicketCategoryField.KUOTA -> input.copy(kuota = value.digitsOnly(7))
             TicketCategoryField.MAKS_PER_PESANAN -> input.copy(maksPerPesanan = value.digitsOnly(2))
-            TicketCategoryField.DESKRIPSI -> input.copy(deskripsi = value)
+            TicketCategoryField.DESKRIPSI -> input.copy(deskripsi = SymbolFilter.clean(value))
             else -> input
         }
-        state.copy(input = updated, errors = state.errors - field)
+        // Setelah simbol dibuang, TextField bisa mengirim ulang teks yang sama; pesan dipertahankan sampai isinya berubah.
+        val error = TicketCategoryFormValidator.symbolError(field, value) ?: state.errors[field].takeIf { updated == input }
+        state.copy(input = updated, errors = if (error == null) state.errors - field else state.errors + (field to error))
     }
 
     fun onMulaiJualChange(value: LocalDateTime) = _uiState.update { state ->

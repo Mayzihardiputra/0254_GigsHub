@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gigshub.core.common.Resource
+import com.example.gigshub.core.common.SymbolFilter
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.EventForm
 import com.example.gigshub.domain.model.EventStatus
@@ -21,6 +22,8 @@ data class EventFormUiState(
     val isLoadingEvent: Boolean = false,
     val loadError: String? = null,
     val input: EventFormInput = EventFormInput(),
+    /** Jadwal tersimpan di server (mode ubah); tanggal yang tidak diubah tetap diterima. */
+    val savedSchedule: EventSchedule? = null,
     val status: EventStatus = EventStatus.DRAFT,
     /** Status yang boleh dipilih: DRAFT/PUBLISHED saat tambah, transisi FR-15 saat ubah. */
     val statusOptions: List<EventStatus> = EventStatus.forNewEvent,
@@ -67,8 +70,10 @@ class EventFormViewModel(
         }
     }
 
-    fun onTextChange(field: EventField, value: String) = _uiState.update { state ->
+    /** Simbol pada informasi event dibuang saat diketik atau ditempel, disertai pesan penjelasan. */
+    fun onTextChange(field: EventField, typed: String) = _uiState.update { state ->
         val input = state.input
+        val value = if (EventFormValidator.isSymbolFree(field)) SymbolFilter.clean(typed) else typed
         val updated = when (field) {
             EventField.JUDUL -> input.copy(judul = value)
             EventField.DESKRIPSI -> input.copy(deskripsi = value)
@@ -79,21 +84,31 @@ class EventFormViewModel(
             EventField.POSTER_URL -> input.copy(posterUrl = value)
             else -> input
         }
-        state.copy(input = updated, errors = state.errors - field)
+        // Setelah simbol dibuang, TextField bisa mengirim ulang teks yang sama; pesan dipertahankan sampai isinya berubah.
+        val error = EventFormValidator.symbolError(field, typed) ?: state.errors[field].takeIf { updated == input }
+        state.copy(input = updated, errors = if (error == null) state.errors - field else state.errors + (field to error))
     }
 
-    /** Mengubah tanggal mulai; tanggal selesai yang masih kosong diisi otomatis 3 jam setelahnya. */
+    /**
+     * Mengubah tanggal mulai; tanggal selesai yang masih kosong diisi otomatis 3 jam setelahnya.
+     * Selama masih memakai jarak otomatis itu, tanggal selesai ikut bergeser; pilihan Organizer sendiri tidak diubah.
+     */
     fun onTanggalMulaiChange(value: LocalDateTime) = _uiState.update { state ->
-        val selesai = state.input.tanggalSelesai ?: value.plusHours(3)
-        state.copy(
-            input = state.input.copy(tanggalMulai = value, tanggalSelesai = selesai),
-            errors = state.errors - EventField.TANGGAL_MULAI - EventField.TANGGAL_SELESAI,
-        )
+        val lama = state.input
+        val isAutomatic = lama.tanggalSelesai == null || lama.tanggalSelesai == lama.tanggalMulai?.plusHours(3)
+        val selesai = if (isAutomatic) value.plusHours(3) else lama.tanggalSelesai
+        state.copy(input = state.input.copy(tanggalMulai = value, tanggalSelesai = selesai)).withScheduleErrors()
     }
 
     fun onTanggalSelesaiChange(value: LocalDateTime) = _uiState.update { state ->
-        state.copy(input = state.input.copy(tanggalSelesai = value), errors = state.errors - EventField.TANGGAL_SELESAI)
+        state.copy(input = state.input.copy(tanggalSelesai = value)).withScheduleErrors()
     }
+
+    /** Jadwal yang salah langsung diberi pesan setelah dipilih, tanpa menunggu tombol Simpan. */
+    private fun EventFormUiState.withScheduleErrors() = copy(
+        errors = errors - EventField.TANGGAL_MULAI - EventField.TANGGAL_SELESAI +
+            EventFormValidator.scheduleErrors(input.tanggalMulai, input.tanggalSelesai, now(), savedSchedule),
+    )
 
     fun onStatusChange(status: EventStatus) = _uiState.update { state ->
         if (status in state.statusOptions) state.copy(status = status, errors = state.errors - EventField.STATUS) else state
@@ -103,7 +118,7 @@ class EventFormViewModel(
         val state = _uiState.value
         if (state.isBusy || state.isLoadingEvent) return
 
-        val errors = EventFormValidator.validate(state.input, now(), state.isEdit)
+        val errors = EventFormValidator.validate(state.input, now(), state.savedSchedule)
         if (errors.isNotEmpty()) {
             _uiState.update { it.copy(errors = errors, message = "Periksa kembali data yang belum sesuai.") }
             return
@@ -163,6 +178,7 @@ class EventFormViewModel(
             tanggalSelesai = event.tanggalSelesai,
             posterUrl = event.posterUrl.orEmpty(),
         ),
+        savedSchedule = EventSchedule(event.tanggalMulai, event.tanggalSelesai),
         status = event.status,
         statusOptions = event.status.allowedNextStatuses(),
     )

@@ -50,6 +50,7 @@ import com.example.gigshub.core.ui.components.LoadingView
 import com.example.gigshub.core.ui.theme.GigsHubTheme
 import com.example.gigshub.di.AppViewModelProvider
 import com.example.gigshub.domain.model.EventStatus
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** Formulir Tambah/Ubah Event + Hapus Event (FR-11, FR-12, FR-15, FR-16). */
@@ -208,6 +209,7 @@ private fun FormFields(
             value = input.tanggalMulai,
             onValueChange = onTanggalMulaiChange,
             error = errors[EventField.TANGGAL_MULAI],
+            selectableDates = EventFormValidator.startDates(LocalDate.now()),
             enabled = enabled,
         )
         DateTimeField(
@@ -215,6 +217,7 @@ private fun FormFields(
             value = input.tanggalSelesai,
             onValueChange = onTanggalSelesaiChange,
             error = errors[EventField.TANGGAL_SELESAI],
+            selectableDates = EventFormValidator.endDates(input.tanggalMulai, LocalDate.now()),
             enabled = enabled,
         )
 

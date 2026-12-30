@@ -87,6 +87,24 @@ class TicketCategoryFormViewModelTest {
     }
 
     @Test
+    fun typingSymbolsInNameOrDescription_removesThemAndExplainsWhy() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onTextChange(TicketCategoryField.NAMA_KATEGORI, "VIP #1")
+        viewModel.onTextChange(TicketCategoryField.DESKRIPSI, "Baris 3 (depan)")
+
+        val state = viewModel.uiState.value
+        assertEquals("VIP 1", state.input.namaKategori)
+        assertEquals("Baris 3 depan", state.input.deskripsi)
+        assertEquals(
+            "Nama kategori tidak boleh memakai simbol !@#\$%^&*().",
+            state.errors[TicketCategoryField.NAMA_KATEGORI],
+        )
+        assertTrue(TicketCategoryField.DESKRIPSI in state.errors)
+    }
+
+    @Test
     fun create_duplicateNameIsCaughtBeforeCallingServer() = runTest(dispatcher) {
         val viewModel = createViewModel()
         advanceUntilIdle()

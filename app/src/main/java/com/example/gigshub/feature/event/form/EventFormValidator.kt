@@ -1,5 +1,7 @@
 package com.example.gigshub.feature.event.form
 
+import com.example.gigshub.core.common.SymbolFilter
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** Kolom formulir event; [apiKey] = nama field pada error validasi backend (HTTP 422). */
@@ -33,32 +35,45 @@ data class EventFormInput(
     val posterUrl: String = "",
 )
 
+/** Jadwal event yang tersimpan di server (mode ubah). */
+data class EventSchedule(val mulai: LocalDateTime, val selesai: LocalDateTime)
+
 /**
  * Validasi formulir event di sisi aplikasi (FR-12, NFR-08).
  * Aturan dan pesannya sama dengan EventRequest di backend, sehingga hasil validasi konsisten.
  */
 object EventFormValidator {
 
-    fun validate(input: EventFormInput, now: LocalDateTime, isEdit: Boolean): Map<EventField, String> = buildMap {
+    /** Batas jadwal: event paling jauh 2 tahun dari hari ini dan berlangsung paling lama 14 hari. */
+    const val MAX_YEARS_AHEAD = 2L
+    const val MAX_DURATION_DAYS = 14L
+
+    /** Kolom "Informasi Event" beserta labelnya; tidak boleh memakai simbol. */
+    private val symbolFreeFields = mapOf(
+        EventField.JUDUL to "Judul",
+        EventField.DESKRIPSI to "Deskripsi",
+        EventField.GENRE to "Genre",
+    )
+
+    /** [saved] = jadwal yang tersimpan saat mengubah event; null untuk event baru. */
+    fun validate(input: EventFormInput, now: LocalDateTime, saved: EventSchedule? = null): Map<EventField, String> = buildMap {
         required(EventField.JUDUL, "Judul", input.judul, 150)
         required(EventField.DESKRIPSI, "Deskripsi", input.deskripsi, 5000)
         required(EventField.GENRE, "Genre", input.genre, 50)
+        listOf(
+            EventField.JUDUL to input.judul,
+            EventField.DESKRIPSI to input.deskripsi,
+            EventField.GENRE to input.genre,
+        ).forEach { (field, value) -> symbolError(field, value)?.let { putIfAbsent(field, it) } }
         required(EventField.NAMA_VENUE, "Nama venue", input.namaVenue, 150)
         required(EventField.KOTA, "Kota", input.kota, 100)
         required(EventField.ALAMAT_VENUE, "Alamat venue", input.alamatVenue, 255)
 
         val mulai = input.tanggalMulai
         val selesai = input.tanggalSelesai
-        when {
-            mulai == null -> put(EventField.TANGGAL_MULAI, "Tanggal mulai wajib diisi.")
-            // Event baru harus di masa depan; saat mengubah, tanggal lama boleh dipertahankan.
-            !isEdit && !mulai.isAfter(now) -> put(EventField.TANGGAL_MULAI, "Tanggal mulai harus setelah waktu sekarang.")
-        }
-        when {
-            selesai == null -> put(EventField.TANGGAL_SELESAI, "Tanggal selesai wajib diisi.")
-            mulai != null && selesai.isBefore(mulai) ->
-                put(EventField.TANGGAL_SELESAI, "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.")
-        }
+        if (mulai == null) put(EventField.TANGGAL_MULAI, "Tanggal mulai wajib diisi.")
+        if (selesai == null) put(EventField.TANGGAL_SELESAI, "Tanggal selesai wajib diisi.")
+        putAll(scheduleErrors(mulai, selesai, now, saved))
 
         val poster = input.posterUrl.trim()
         when {
@@ -68,6 +83,53 @@ object EventFormValidator {
                 put(EventField.POSTER_URL, "URL poster harus berupa URL yang diawali http:// atau https://.")
         }
     }
+
+    /** Kolom yang simbolnya dibuang saat diketik. */
+    fun isSymbolFree(field: EventField): Boolean = field in symbolFreeFields
+
+    fun symbolError(field: EventField, value: String): String? =
+        symbolFreeFields[field]?.let { label -> SymbolFilter.error(label, value) }
+
+    /**
+     * Kesalahan jadwal dari tanggal yang sudah dipilih; dipakai saat memilih tanggal dan saat menyimpan.
+     * Tanggal yang sama dengan [saved] tetap diterima agar event lama masih bisa diperbarui.
+     */
+    fun scheduleErrors(
+        mulai: LocalDateTime?,
+        selesai: LocalDateTime?,
+        now: LocalDateTime,
+        saved: EventSchedule?,
+    ): Map<EventField, String> = buildMap {
+        if (mulai == null) return@buildMap
+        val startChanged = mulai != saved?.mulai
+        when {
+            startChanged && !mulai.isAfter(now) ->
+                put(EventField.TANGGAL_MULAI, "Tanggal mulai harus setelah waktu sekarang.")
+            startChanged && mulai.toLocalDate() > lastStartDate(now.toLocalDate()) ->
+                put(EventField.TANGGAL_MULAI, "Tanggal mulai maksimal $MAX_YEARS_AHEAD tahun dari hari ini.")
+        }
+
+        if (selesai == null) return@buildMap
+        when {
+            selesai.isBefore(mulai) ->
+                put(EventField.TANGGAL_SELESAI, "Tanggal selesai tidak boleh lebih awal dari tanggal mulai.")
+            // Dihitung per hari (bukan per jam) agar sama dengan tanggal yang dapat dipilih pada kalender.
+            (startChanged || selesai != saved?.selesai) &&
+                selesai.toLocalDate() > mulai.toLocalDate().plusDays(MAX_DURATION_DAYS) ->
+                put(EventField.TANGGAL_SELESAI, "Tanggal selesai maksimal $MAX_DURATION_DAYS hari setelah tanggal mulai.")
+        }
+    }
+
+    /** Tanggal yang dapat dipilih pada kalender tanggal mulai. */
+    fun startDates(today: LocalDate): ClosedRange<LocalDate> = today..lastStartDate(today)
+
+    /** Tanggal yang dapat dipilih pada kalender tanggal selesai: dari tanggal mulai sampai batas lama event. */
+    fun endDates(mulai: LocalDateTime?, today: LocalDate): ClosedRange<LocalDate> {
+        val first = mulai?.toLocalDate() ?: today
+        return first..(mulai?.toLocalDate() ?: lastStartDate(today)).plusDays(MAX_DURATION_DAYS)
+    }
+
+    private fun lastStartDate(today: LocalDate): LocalDate = today.plusYears(MAX_YEARS_AHEAD)
 
     private fun MutableMap<EventField, String>.required(field: EventField, label: String, value: String, max: Int) {
         val text = value.trim()

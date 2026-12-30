@@ -1,5 +1,6 @@
 package com.example.gigshub.feature.ticket.form
 
+import com.example.gigshub.core.common.SymbolFilter
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -49,11 +50,20 @@ object TicketCategoryFormValidator {
     const val MAX_HARGA = 9_999_999_999L
     private val BACKEND_DATE = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm")
 
+    /** Nama dan deskripsi kategori tidak boleh memakai simbol; kolom lain tidak diperiksa. */
+    fun symbolError(field: TicketCategoryField, value: String): String? = when (field) {
+        TicketCategoryField.NAMA_KATEGORI -> SymbolFilter.error("Nama kategori", value)
+        TicketCategoryField.DESKRIPSI -> SymbolFilter.error("Deskripsi", value)
+        else -> null
+    }
+
     fun validate(input: TicketCategoryFormInput, rules: TicketCategoryRules): Map<TicketCategoryField, String> = buildMap {
         val nama = input.namaKategori.trim()
+        val simbolNama = symbolError(TicketCategoryField.NAMA_KATEGORI, nama)
         when {
             nama.isEmpty() -> put(TicketCategoryField.NAMA_KATEGORI, "Nama kategori wajib diisi.")
             nama.length > 50 -> put(TicketCategoryField.NAMA_KATEGORI, "Nama kategori maksimal 50 karakter.")
+            simbolNama != null -> put(TicketCategoryField.NAMA_KATEGORI, simbolNama)
             rules.otherNames.any { it.trim().equals(nama, ignoreCase = true) } ->
                 put(TicketCategoryField.NAMA_KATEGORI, "Nama kategori sudah dipakai pada event ini.")
         }
@@ -86,6 +96,7 @@ object TicketCategoryFormValidator {
                 put(TicketCategoryField.MAKS_PER_PESANAN, "Maksimal tiket per pesanan harus antara 1 dan 10.")
         }
 
+        symbolError(TicketCategoryField.DESKRIPSI, input.deskripsi)?.let { put(TicketCategoryField.DESKRIPSI, it) }
         if (input.deskripsi.trim().length > 1000) put(TicketCategoryField.DESKRIPSI, "Deskripsi maksimal 1000 karakter.")
 
         val mulai = input.mulaiJual

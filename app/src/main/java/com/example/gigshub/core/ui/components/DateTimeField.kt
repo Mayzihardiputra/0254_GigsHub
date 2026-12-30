@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -43,6 +45,8 @@ fun DateTimeField(
     enabled: Boolean = true,
     /** Tanggal dan jam awal pada pemilih ketika [value] masih kosong (mis. tanggal event untuk lineup). */
     defaultDateTime: LocalDateTime? = null,
+    /** Rentang tanggal yang dapat dipilih; di luar rentang ini tanggal dan tahunnya nonaktif. Null = tanpa batas. */
+    selectableDates: ClosedRange<LocalDate>? = null,
 ) {
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var pickedDateEpochDay by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -75,9 +79,12 @@ fun DateTimeField(
     }
 
     if (showDatePicker) {
+        val initialDate = (value ?: defaultDateTime ?: LocalDateTime.now().plusDays(1)).toLocalDate()
         val dateState = rememberDatePickerState(
-            initialSelectedDateMillis = (value ?: defaultDateTime ?: LocalDateTime.now().plusDays(1))
-                .toLocalDate().atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
+            initialSelectedDateMillis = (selectableDates?.let { initialDate.coerceIn(it) } ?: initialDate)
+                .atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
+            yearRange = selectableDates?.let { it.start.year..it.endInclusive.year } ?: DatePickerDefaults.YearRange,
+            selectableDates = selectableDates?.let(::DateRangeLimit) ?: DatePickerDefaults.AllDates,
         )
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
@@ -117,4 +124,13 @@ fun DateTimeField(
             dismissButton = { TextButton(onClick = { pickedDateEpochDay = null }) { Text("Batal") } },
         )
     }
+}
+
+/** Membatasi DatePicker pada [range]; tanggal di luar rentang tampil abu-abu dan tidak dapat ditekan. */
+@OptIn(ExperimentalMaterial3Api::class)
+private class DateRangeLimit(private val range: ClosedRange<LocalDate>) : SelectableDates {
+    override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+        Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate() in range
+
+    override fun isSelectableYear(year: Int): Boolean = year in range.start.year..range.endInclusive.year
 }
