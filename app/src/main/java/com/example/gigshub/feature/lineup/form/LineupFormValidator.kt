@@ -1,7 +1,9 @@
 package com.example.gigshub.feature.lineup.form
 
 import com.example.gigshub.core.common.Formatters
+import com.example.gigshub.core.common.SymbolFilter
 import com.example.gigshub.domain.model.Lineup
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -36,7 +38,10 @@ data class LineupScheduleContext(
     val eventMulai: LocalDateTime,
     val eventSelesai: LocalDateTime,
     val otherLineups: List<Lineup>,
-)
+) {
+    /** Tanggal yang dapat dipilih pada kalender: hanya selama event berlangsung. */
+    val dates: ClosedRange<LocalDate> get() = eventMulai.toLocalDate()..eventSelesai.toLocalDate()
+}
 
 /**
  * Validasi formulir lineup di sisi aplikasi (FR-20, NFR-08).
@@ -49,6 +54,7 @@ object LineupFormValidator {
 
     fun validate(input: LineupFormInput, context: LineupScheduleContext): Map<LineupField, String> = buildMap {
         required(LineupField.NAMA_ARTIS, "Nama artis", input.namaArtis, 100)
+        symbolError(LineupField.NAMA_ARTIS, input.namaArtis)?.let { putIfAbsent(LineupField.NAMA_ARTIS, it) }
         required(LineupField.GENRE, "Genre", input.genre, 50)
         required(LineupField.PANGGUNG, "Panggung", input.panggung, 50)
 
@@ -66,23 +72,12 @@ object LineupFormValidator {
         val mulai = input.waktuMulai
         val selesai = input.waktuSelesai
         if (mulai == null) put(LineupField.WAKTU_MULAI, "Waktu mulai wajib diisi.")
-        when {
-            selesai == null -> put(LineupField.WAKTU_SELESAI, "Waktu selesai wajib diisi.")
-            mulai != null && !selesai.isAfter(mulai) ->
-                put(LineupField.WAKTU_SELESAI, "Waktu selesai harus lebih besar dari waktu mulai.")
-        }
-        if (mulai == null || selesai == null || containsKey(LineupField.WAKTU_SELESAI)) return@buildMap
+        if (selesai == null) put(LineupField.WAKTU_SELESAI, "Waktu selesai wajib diisi.")
+        val scheduleErrors = scheduleErrors(mulai, selesai, context)
+        putAll(scheduleErrors)
 
-        // Sama seperti backend: aturan jadwal dicek setelah waktu dan panggung valid.
-        if (mulai.isBefore(context.eventMulai) || selesai.isAfter(context.eventSelesai)) {
-            put(
-                LineupField.WAKTU_MULAI,
-                "Waktu tampil harus berada dalam jadwal event " +
-                    "(${context.eventMulai.format(BACKEND_DATE)} s.d. ${context.eventSelesai.format(BACKEND_DATE)}).",
-            )
-            return@buildMap
-        }
-        if (containsKey(LineupField.PANGGUNG)) return@buildMap
+        // Sama seperti backend: bentrok dicek setelah waktu dan panggung valid.
+        if (mulai == null || selesai == null || scheduleErrors.isNotEmpty() || containsKey(LineupField.PANGGUNG)) return@buildMap
 
         val panggung = input.panggung.trim()
         context.otherLineups
@@ -96,6 +91,43 @@ object LineupFormValidator {
                         "(${Formatters.timeRange(bentrok.waktuMulai, bentrok.waktuSelesai)}).",
                 )
             }
+    }
+
+    /** Nama artis tidak boleh memakai simbol; kolom lain tidak diperiksa. */
+    fun symbolError(field: LineupField, value: String): String? =
+        if (field == LineupField.NAMA_ARTIS) SymbolFilter.error("Nama artis", value) else null
+
+    /**
+     * Kesalahan waktu tampil dari waktu yang sudah dipilih: harus berurutan dan berada dalam jadwal event.
+     * Dipakai saat memilih waktu dan saat menyimpan.
+     */
+    fun scheduleErrors(
+        mulai: LocalDateTime?,
+        selesai: LocalDateTime?,
+        context: LineupScheduleContext,
+    ): Map<LineupField, String> = buildMap {
+        val eventMulai = context.eventMulai
+        val eventSelesai = context.eventSelesai
+        when {
+            mulai == null -> Unit
+            mulai.isBefore(eventMulai) -> put(
+                LineupField.WAKTU_MULAI,
+                "Waktu mulai tidak boleh lebih awal dari mulainya event (${eventMulai.format(BACKEND_DATE)}).",
+            )
+            !mulai.isBefore(eventSelesai) -> put(
+                LineupField.WAKTU_MULAI,
+                "Waktu mulai harus sebelum event berakhir (${eventSelesai.format(BACKEND_DATE)}).",
+            )
+        }
+        when {
+            selesai == null -> Unit
+            mulai != null && !selesai.isAfter(mulai) ->
+                put(LineupField.WAKTU_SELESAI, "Waktu selesai harus lebih besar dari waktu mulai.")
+            selesai.isAfter(eventSelesai) -> put(
+                LineupField.WAKTU_SELESAI,
+                "Waktu selesai tidak boleh melewati akhir event (${eventSelesai.format(BACKEND_DATE)}).",
+            )
+        }
     }
 
     private fun MutableMap<LineupField, String>.required(field: LineupField, label: String, value: String, max: Int) {

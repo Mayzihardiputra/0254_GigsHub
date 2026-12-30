@@ -4,6 +4,7 @@ import com.example.gigshub.domain.model.Lineup
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 class LineupFormValidatorTest {
@@ -53,13 +54,46 @@ class LineupFormValidatorTest {
     }
 
     @Test
-    fun timeOutsideEventSchedule_isRejectedWithBackendMessage() {
-        val errors = LineupFormValidator.validate(valid(mulai = eventMulai.minusHours(1)), context)
-
+    fun timeOutsideEventSchedule_isRejectedOnTheWrongField() {
+        val tooEarly = LineupFormValidator.validate(valid(mulai = eventMulai.minusMinutes(1)), context)
         assertEquals(
-            "Waktu tampil harus berada dalam jadwal event (08-01-2027 18:00 s.d. 08-01-2027 23:00).",
-            errors[LineupField.WAKTU_MULAI],
+            mapOf(LineupField.WAKTU_MULAI to "Waktu mulai tidak boleh lebih awal dari mulainya event (08-01-2027 18:00)."),
+            tooEarly,
         )
+
+        val endsLate = LineupFormValidator.validate(
+            valid(mulai = eventMulai.withHour(22).withMinute(30), selesai = eventSelesai.plusMinutes(1)), context,
+        )
+        assertEquals(
+            mapOf(LineupField.WAKTU_SELESAI to "Waktu selesai tidak boleh melewati akhir event (08-01-2027 23:00)."),
+            endsLate,
+        )
+
+        val afterEvent = LineupFormValidator.validate(
+            valid(mulai = eventSelesai, selesai = eventSelesai.plusHours(1)), context,
+        )
+        assertEquals("Waktu mulai harus sebelum event berakhir (08-01-2027 23:00).", afterEvent[LineupField.WAKTU_MULAI])
+
+        // Tepat dari awal sampai akhir event diterima.
+        val full = valid(mulai = eventMulai, selesai = eventSelesai, panggung = "Second Stage")
+        assertTrue(LineupFormValidator.validate(full, context).isEmpty())
+    }
+
+    @Test
+    fun calendarOnlyOffersEventDates() {
+        val threeDays = context.copy(eventSelesai = eventSelesai.plusDays(2))
+        assertEquals(LocalDate.of(2027, 1, 8)..LocalDate.of(2027, 1, 10), threeDays.dates)
+    }
+
+    @Test
+    fun artistName_rejectsSymbolsButAcceptsNumbers() {
+        "!@#\$%^&*()".forEach { symbol ->
+            assertEquals(
+                "Nama artis tidak boleh memakai simbol !@#\$%^&*().",
+                LineupFormValidator.validate(valid().copy(namaArtis = "Band$symbol"), context)[LineupField.NAMA_ARTIS],
+            )
+        }
+        assertTrue(LineupFormValidator.validate(valid().copy(namaArtis = "Maliq n D'Essentials 21"), context).isEmpty())
     }
 
     @Test

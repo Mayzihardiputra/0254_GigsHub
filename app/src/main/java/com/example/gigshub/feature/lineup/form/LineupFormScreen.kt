@@ -205,6 +205,7 @@ private fun FormFields(
             error = errors[LineupField.WAKTU_MULAI],
             enabled = enabled,
             defaultDateTime = uiState.suggestedStart,
+            selectableDates = uiState.schedule?.dates,
         )
         DateTimeField(
             label = "Waktu selesai",
@@ -213,6 +214,7 @@ private fun FormFields(
             error = errors[LineupField.WAKTU_SELESAI],
             enabled = enabled,
             defaultDateTime = input.waktuMulai ?: uiState.suggestedStart,
+            selectableDates = uiState.schedule?.dates,
         )
         TextInput(LineupField.URUTAN_TAMPIL, "Urutan tampil", input.urutanTampil, "1–999", KeyboardType.Number)
 

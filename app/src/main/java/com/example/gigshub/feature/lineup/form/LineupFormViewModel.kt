@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.gigshub.core.common.Resource
+import com.example.gigshub.core.common.SymbolFilter
 import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.LineupForm
 import com.example.gigshub.domain.repository.EventRepository
@@ -68,10 +69,11 @@ class LineupFormViewModel(
         }
     }
 
+    /** Simbol pada nama artis dibuang saat diketik atau ditempel, disertai pesan penjelasan. */
     fun onTextChange(field: LineupField, value: String) = _uiState.update { state ->
         val input = state.input
         val updated = when (field) {
-            LineupField.NAMA_ARTIS -> input.copy(namaArtis = value)
+            LineupField.NAMA_ARTIS -> input.copy(namaArtis = SymbolFilter.clean(value))
             LineupField.GENRE -> input.copy(genre = value)
             LineupField.PANGGUNG -> input.copy(panggung = value)
             // Hanya angka yang diterima pada kolom urutan tampil.
@@ -79,23 +81,38 @@ class LineupFormViewModel(
             LineupField.DESKRIPSI -> input.copy(deskripsi = value)
             else -> input
         }
-        state.copy(input = updated, errors = state.errors - field)
+        // Setelah simbol dibuang, TextField bisa mengirim ulang teks yang sama; pesan dipertahankan sampai isinya berubah.
+        val error = LineupFormValidator.symbolError(field, value) ?: state.errors[field].takeIf { updated == input }
+        state.copy(input = updated, errors = if (error == null) state.errors - field else state.errors + (field to error))
     }
 
-    /** Mengubah waktu mulai; waktu selesai yang masih kosong diisi otomatis 1 jam setelahnya. */
+    /**
+     * Mengubah waktu mulai; waktu selesai yang masih kosong diisi otomatis 1 jam setelahnya (paling lama sampai
+     * event berakhir). Selama masih memakai isian otomatis itu, waktu selesai ikut bergeser.
+     */
     fun onWaktuMulaiChange(value: LocalDateTime) = _uiState.update { state ->
-        state.copy(
-            input = state.input.copy(waktuMulai = value, waktuSelesai = state.input.waktuSelesai ?: value.plusHours(1)),
-            errors = state.errors - LineupField.WAKTU_MULAI - LineupField.WAKTU_SELESAI,
-        )
+        val lama = state.input
+        val isAutomatic = lama.waktuSelesai == null ||
+            lama.waktuSelesai == lama.waktuMulai?.let { automaticEnd(it, state.schedule) }
+        val selesai = if (isAutomatic) automaticEnd(value, state.schedule) else lama.waktuSelesai
+        state.copy(input = lama.copy(waktuMulai = value, waktuSelesai = selesai)).withScheduleErrors()
     }
 
     fun onWaktuSelesaiChange(value: LocalDateTime) = _uiState.update { state ->
-        state.copy(
-            input = state.input.copy(waktuSelesai = value),
-            errors = state.errors - LineupField.WAKTU_MULAI - LineupField.WAKTU_SELESAI,
-        )
+        state.copy(input = state.input.copy(waktuSelesai = value)).withScheduleErrors()
     }
+
+    private fun automaticEnd(mulai: LocalDateTime, schedule: LineupScheduleContext?): LocalDateTime {
+        val satuJam = mulai.plusHours(1)
+        val akhirEvent = schedule?.eventSelesai ?: return satuJam
+        return if (akhirEvent.isAfter(mulai)) minOf(satuJam, akhirEvent) else satuJam
+    }
+
+    /** Waktu di luar jadwal event langsung diberi pesan setelah dipilih, tanpa menunggu tombol Simpan. */
+    private fun LineupFormUiState.withScheduleErrors() = copy(
+        errors = errors - LineupField.WAKTU_MULAI - LineupField.WAKTU_SELESAI +
+            schedule?.let { LineupFormValidator.scheduleErrors(input.waktuMulai, input.waktuSelesai, it) }.orEmpty(),
+    )
 
     fun save() {
         val state = _uiState.value

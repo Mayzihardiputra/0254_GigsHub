@@ -85,6 +85,45 @@ class LineupFormViewModelTest {
     }
 
     @Test
+    fun typingSymbolsInArtistName_removesThemAndExplainsWhy() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onTextChange(LineupField.NAMA_ARTIS, "Band 21#")
+        assertEquals("Band 21", viewModel.uiState.value.input.namaArtis)
+        assertEquals(
+            "Nama artis tidak boleh memakai simbol !@#\$%^&*().",
+            viewModel.uiState.value.errors[LineupField.NAMA_ARTIS],
+        )
+
+        viewModel.onTextChange(LineupField.NAMA_ARTIS, "Band 21 A")
+        assertNull(viewModel.uiState.value.errors[LineupField.NAMA_ARTIS])
+    }
+
+    @Test
+    fun pickingTimeOutsideEvent_showsErrorsImmediately() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onWaktuMulaiChange(start.minusHours(3))
+        assertEquals(
+            "Waktu mulai tidak boleh lebih awal dari mulainya event (08-01-2027 18:00).",
+            viewModel.uiState.value.errors[LineupField.WAKTU_MULAI],
+        )
+
+        // Isian otomatis ikut bergeser dan tidak melewati akhir event.
+        viewModel.onWaktuMulaiChange(start.withHour(22).withMinute(30))
+        assertEquals(start.withHour(23), viewModel.uiState.value.input.waktuSelesai)
+        assertTrue(viewModel.uiState.value.errors.isEmpty())
+
+        viewModel.onWaktuSelesaiChange(start.plusDays(1))
+        assertEquals(
+            "Waktu selesai tidak boleh melewati akhir event (08-01-2027 23:00).",
+            viewModel.uiState.value.errors[LineupField.WAKTU_SELESAI],
+        )
+    }
+
+    @Test
     fun create_validFormIsSentAndFinishes() = runTest(dispatcher) {
         val viewModel = createViewModel()
         advanceUntilIdle()
