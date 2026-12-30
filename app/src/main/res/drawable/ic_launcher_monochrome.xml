@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo Tiket G satu warna untuk ikon bertema (Android 13+) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:rotation="-12"
+        android:scaleX="0.140625"
+        android:scaleY="0.140625"
+        android:translateX="-202"
+        android:translateY="-202">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M120,160H302A20,20 0 0 0 342,160H392A28,28 0 0 1 420,188V324A28,28 0 0 1 392,352H342A20,20 0 0 0 302,352H120A28,28 0 0 1 92,324V188A28,28 0 0 1 120,160ZM253.05,211.84A66,66 0 1 0 270,256A16,16 0 0 0 254,240H204V272H234A34,34 0 1 1 229.27,233.25ZM313,216a9,9 0 1,0 18,0a9,9 0 1,0 -18,0ZM313,256a9,9 0 1,0 18,0a9,9 0 1,0 -18,0ZM313,296a9,9 0 1,0 18,0a9,9 0 1,0 -18,0ZM374,206A12,12 0 0 1 386,218V294A12,12 0 0 1 362,294V218A12,12 0 0 1 374,206Z" />
+    </group>
+</vector>

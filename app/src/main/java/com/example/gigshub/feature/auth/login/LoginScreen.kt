@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.gigshub.core.ui.components.GigsHubLogo
 import com.example.gigshub.core.ui.components.GigsHubTextField
 import com.example.gigshub.core.ui.components.LoadingButton
 import com.example.gigshub.core.ui.components.PasswordTextField
@@ -102,6 +103,8 @@ private fun LoginContent(
             .padding(horizontal = 24.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.Center,
     ) {
+        GigsHubLogo(width = 112.dp)
+        Spacer(Modifier.height(12.dp))
         Text(
             text = "GigsHub",
             style = MaterialTheme.typography.displaySmall,
