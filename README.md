@@ -5,6 +5,53 @@
 
 # GigsHub – Weekly Project
 
+**GigsHub** adalah aplikasi Android untuk mencari konser, memesan tiket, dan menyimpan E-Ticket, dengan dua peran: User (penonton) dan Organizer (penyelenggara). Backend REST API tersedia di repository [0254_API_GigsHub](https://github.com/Mayzihardiputra/0254_API_GigsHub).
+
+## Cara Menjalankan Aplikasi
+
+**Kebutuhan:**
+
+- Android Studio versi terbaru (project ini dibuat dengan versi 2026.1)
+- Emulator atau HP dengan Android 8.0 (API 26) ke atas
+- Backend GigsHub yang sudah terpasang sesuai [panduan pada README backend](https://github.com/Mayzihardiputra/0254_API_GigsHub#cara-menjalankan)
+
+**Langkah:**
+
+1. Nyalakan Laragon, lalu jalankan server dari folder backend:
+
+   ```bash
+   php artisan serve --host=0.0.0.0 --port=8000
+   ```
+
+2. Clone repository ini, lalu buka foldernya di Android Studio dan tunggu Gradle Sync selesai:
+
+   ```bash
+   git clone https://github.com/Mayzihardiputra/0254_GigsHub.git
+   ```
+
+3. Pilih emulator, lalu tekan **Run**. Pada Android 17 ke atas, izinkan akses jaringan lokal saat diminta.
+4. Masuk dengan akun demo, atau daftar akun baru:
+
+   | Peran     | Email                    | Kata sandi    |
+   |-----------|--------------------------|---------------|
+   | Organizer | `organizer@gigshub.test` | `password123` |
+   | User      | `budi@gmail.com`         | `password123` |
+
+**Menggunakan HP:** hubungkan HP dan laptop ke Wi-Fi yang sama, lalu ganti `10.0.2.2` dengan alamat IP laptop pada dua berkas berikut sebelum menekan **Run**:
+
+- [`ApiConfig.kt`](app/src/main/java/com/example/gigshub/core/network/ApiConfig.kt)
+- [`network_security_config.xml`](app/src/main/res/xml/network_security_config.xml)
+
+**Jika muncul pesan "Tidak dapat terhubung ke server":** pastikan Laragon dan server pada langkah 1 masih menyala.
+
+**Menjalankan unit test:**
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+---
+
 ## Week 1 (9 – 15 November 2026)
 ## Software Requirement Specification (SRS)
 
@@ -266,5 +313,5 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - JUnit dan kotlinx-coroutines-test
 - Laravel REST API (JWT) dan PHPUnit
 
-**Pekerjaan yang Sedang Dipersiapkan:**
-- Persiapan presentasi dan skenario demo aplikasi.
+**Status Akhir:**
+- Seluruh modul fitur aplikasi Android dan backend telah selesai dikembangkan dan diuji.
