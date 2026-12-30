@@ -221,7 +221,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 
 - Memasang logo resmi GigsHub berbentuk tiket dengan huruf G, menggunakan warna cokelat dari tema aplikasi.
 - Mengganti ikon aplikasi bawaan Android dengan ikon GigsHub, termasuk versi satu warna untuk ikon bertema pada Android 13 ke atas.
-- Menampilkan logo pada halaman Splash dan Login.
+- Menampilkan logo pada halaman Splash, Login, Beranda User, dan Dasbor Organizer.
 - Menyimpan berkas logo dalam format SVG dan PNG pada folder [docs/logo](docs/logo).
 
 **Penyempurnaan Tampilan:**
@@ -232,6 +232,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Memindahkan menu utama ke navigasi bawah (Bottom Navigation): Beranda, Jelajahi, Pesanan, E-Ticket, dan Profil untuk User, serta Dasbor, Kelola Event, dan Profil untuk Organizer.
 - Mengubah Beranda User menjadi halaman iklan festival yang tersedia. Banner bergeser otomatis dan dapat ditekan untuk membuka detail event serta membeli tiket.
 - Memindahkan menu Ulasan Saya ke halaman Profil.
+- Memperhalus perpindahan halaman: menu utama berganti dengan efek memudar, sedangkan halaman lanjutan bergeser dari kanan dan kembali ke kanan.
 
 **Penyesuaian dengan SRS:**
 
@@ -255,7 +256,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Menguji alur User: registrasi, mencari event, memesan, membayar, dan membatalkan pesanan, membuka E-Ticket, hingga menulis ulasan.
 - Menguji kondisi khusus: dua User memperebutkan sisa tiket yang sama, pesanan melewati batas pembayaran, E-Ticket dipakai dua kali, tidak ada koneksi internet, dan sesi login berakhir.
 - Menguji tampilan saat layar diputar dan saat ukuran huruf perangkat diperbesar.
-- Menjalankan seluruh pengujian otomatis dengan hasil 167 unit test Android dan 100 test backend berhasil.
+- Menjalankan seluruh pengujian otomatis dengan hasil 169 unit test Android dan 100 test backend berhasil.
 
 **Teknologi yang Digunakan:**
 - Kotlin dan Jetpack Compose (Material 3)

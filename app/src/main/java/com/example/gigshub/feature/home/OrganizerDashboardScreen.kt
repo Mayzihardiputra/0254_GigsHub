@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gigshub.core.common.Formatters
 import com.example.gigshub.core.common.LoadState
+import com.example.gigshub.core.ui.components.GigsHubLogo
 import com.example.gigshub.core.ui.theme.GigsHubTheme
 import com.example.gigshub.di.AppViewModelProvider
 import com.example.gigshub.domain.model.OrderSummary
@@ -62,7 +63,7 @@ private fun OrganizerDashboardContent(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Dashboard Organizer") })
+            TopAppBar(title = { GigsHubLogo(width = 140.dp) })
         },
     ) { innerPadding ->
         Column(

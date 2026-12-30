@@ -1,15 +1,28 @@
 package com.example.gigshub.core.navigation
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -54,6 +67,9 @@ private const val KEY_EVENT_MESSAGE = "event_message"
 /** Penanda untuk Kelola Event agar memuat ulang daftar karena event diubah dari layar detail. */
 private const val KEY_EVENTS_CHANGED = "events_changed"
 
+/** Tinggi menu bawah; dipakai [TabScreen] agar isi halaman tidak tertutup menu. */
+private val LocalBottomBarHeight = compositionLocalOf<Dp> { 80.dp }
+
 @Composable
 fun GigsHubNavHost(
     modifier: Modifier = Modifier,
@@ -81,30 +97,54 @@ fun GigsHubNavHost(
     val session = (sessionState as? SessionState.LoggedIn)?.session
     val nama = session?.nama.orEmpty()
 
-    val tabs = session?.let { bottomTabsFor(it.role) }.orEmpty()
+    val tabs = remember(session?.role) { session?.let { bottomTabsFor(it.role) }.orEmpty() }
     val currentEntry by navController.currentBackStackEntryAsState()
     val selectedTab = tabs.current(currentEntry?.destination)
     val openTab = { route: Route -> tabs.firstOrNull()?.let { navController.openTab(route, home = it.route) } ?: Unit }
 
-    Column(modifier) {
-        GigsHubNavGraph(
-            navController = navController,
-            appViewModel = appViewModel,
-            nama = nama,
-            role = session?.role,
-            isLoggingOut = isLoggingOut,
-            onOpenTab = openTab,
-            // Ruang tombol sistem sudah dipakai menu bawah, jadi layar di atasnya tidak menambahkannya lagi.
-            modifier = Modifier.weight(1f).then(
-                if (selectedTab != null) {
-                    Modifier.consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Bottom))
-                } else {
-                    Modifier
-                },
-            ),
-        )
-        if (selectedTab != null) GigsHubBottomBar(tabs, selectedTab, onSelect = { openTab(it.route) })
+    val density = LocalDensity.current
+    var barHeight by remember { mutableStateOf(80.dp) }
+    // null = halaman tanpa menu bawah. Selama menu bergeser keluar, isinya diambil dari keadaan sebelumnya.
+    val barTransition = updateTransition(selectedTab?.let { tabs to it }, label = "menu bawah")
+
+    // Menu berada di atas halaman, bukan di bawahnya, supaya ukuran halaman tidak berubah saat menu muncul atau hilang.
+    Box(modifier) {
+        CompositionLocalProvider(LocalBottomBarHeight provides barHeight) {
+            GigsHubNavGraph(
+                navController = navController,
+                appViewModel = appViewModel,
+                nama = nama,
+                role = session?.role,
+                isLoggingOut = isLoggingOut,
+                onOpenTab = openTab,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        barTransition.AnimatedVisibility(
+            visible = { it != null },
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically(slideSpec()) { it },
+            exit = slideOutVertically(slideSpec()) { it },
+        ) {
+            val (shownTabs, shownTab) = barTransition.targetState ?: barTransition.currentState ?: return@AnimatedVisibility
+            Box(Modifier.onSizeChanged { barHeight = with(density) { it.height.toDp() } }) {
+                GigsHubBottomBar(
+                    shownTabs,
+                    shownTab,
+                    // Tekanan saat menu sedang bergeser keluar diabaikan.
+                    onSelect = { if (selectedTab != null) openTab(it.route) },
+                )
+            }
+        }
     }
+}
+
+/** Halaman yang memiliki menu bawah: isinya berhenti di atas menu. */
+@Composable
+private fun TabScreen(content: @Composable () -> Unit) {
+    val barHeight = LocalBottomBarHeight.current
+    // Ruang tombol sistem sudah termasuk tinggi menu, jadi layar di dalamnya tidak menambahkannya lagi.
+    Box(Modifier.padding(bottom = barHeight).consumeWindowInsets(PaddingValues(bottom = barHeight))) { content() }
 }
 
 @Composable
@@ -121,6 +161,10 @@ private fun GigsHubNavGraph(
         navController = navController,
         startDestination = Route.Splash,
         modifier = modifier,
+        enterTransition = { screenEnter() },
+        exitTransition = { screenExit() },
+        popEnterTransition = { screenPopEnter() },
+        popExitTransition = { screenPopExit() },
     ) {
         composable<Route.Splash> {
             SplashScreen(onFinished = { destination ->
@@ -160,17 +204,21 @@ private fun GigsHubNavGraph(
         }
 
         composable<Route.UserHome> {
-            UserHomeScreen(
-                nama = nama,
-                onOpenEvent = { id -> navController.navigate(Route.EventDetail(id)) { launchSingleTop = true } },
-                onOpenCatalog = { onOpenTab(Route.Catalog) },
-            )
+            TabScreen {
+                UserHomeScreen(
+                    nama = nama,
+                    onOpenEvent = { id -> navController.navigate(Route.EventDetail(id)) { launchSingleTop = true } },
+                    onOpenCatalog = { onOpenTab(Route.Catalog) },
+                )
+            }
         }
 
         composable<Route.Catalog> {
-            CatalogScreen(
-                onOpenEvent = { id -> navController.navigate(Route.EventDetail(id)) { launchSingleTop = true } },
-            )
+            TabScreen {
+                CatalogScreen(
+                    onOpenEvent = { id -> navController.navigate(Route.EventDetail(id)) { launchSingleTop = true } },
+                )
+            }
         }
 
         composable<Route.EventDetail> { backStackEntry ->
@@ -197,15 +245,19 @@ private fun GigsHubNavGraph(
         }
 
         composable<Route.MyOrders> {
-            MyOrdersScreen(
-                onOpenOrder = { id -> navController.navigate(Route.OrderDetail(id)) { launchSingleTop = true } },
-            )
+            TabScreen {
+                MyOrdersScreen(
+                    onOpenOrder = { id -> navController.navigate(Route.OrderDetail(id)) { launchSingleTop = true } },
+                )
+            }
         }
 
         composable<Route.ETickets> {
-            ETicketListScreen(
-                onOpenTicket = { kode -> navController.navigate(Route.ETicketDetail(kode)) { launchSingleTop = true } },
-            )
+            TabScreen {
+                ETicketListScreen(
+                    onOpenTicket = { kode -> navController.navigate(Route.ETicketDetail(kode)) { launchSingleTop = true } },
+                )
+            }
         }
 
         composable<Route.ETicketDetail> {
@@ -231,10 +283,12 @@ private fun GigsHubNavGraph(
         }
 
         composable<Route.OrganizerDashboard> {
-            OrganizerDashboardScreen(
-                nama = nama,
-                onOpenManageEvents = { onOpenTab(Route.ManageEvents) },
-            )
+            TabScreen {
+                OrganizerDashboardScreen(
+                    nama = nama,
+                    onOpenManageEvents = { onOpenTab(Route.ManageEvents) },
+                )
+            }
         }
 
         composable<Route.ManageEvents> { backStackEntry ->
@@ -247,14 +301,16 @@ private fun GigsHubNavGraph(
                 .getStateFlow(KEY_EVENTS_CHANGED, false)
                 .collectAsStateWithLifecycle()
 
-            ManageEventsScreen(
-                reloadRequested = eventsChanged,
-                onReloadHandled = { savedState[KEY_EVENTS_CHANGED] = false },
-                onCreateEvent = dropUnlessResumed { navController.navigate(Route.CreateEvent) },
-                onOpenEvent = { id -> navController.navigate(Route.ManageEventDetail(id)) { launchSingleTop = true } },
-                resultMessage = resultMessage,
-                onResultMessageShown = { savedState[KEY_EVENT_MESSAGE] = null },
-            )
+            TabScreen {
+                ManageEventsScreen(
+                    reloadRequested = eventsChanged,
+                    onReloadHandled = { savedState[KEY_EVENTS_CHANGED] = false },
+                    onCreateEvent = dropUnlessResumed { navController.navigate(Route.CreateEvent) },
+                    onOpenEvent = { id -> navController.navigate(Route.ManageEventDetail(id)) { launchSingleTop = true } },
+                    resultMessage = resultMessage,
+                    onResultMessageShown = { savedState[KEY_EVENT_MESSAGE] = null },
+                )
+            }
         }
 
         composable<Route.ManageEventDetail> { backStackEntry ->
@@ -331,16 +387,18 @@ private fun GigsHubNavGraph(
         }
 
         composable<Route.Profile> {
-            ProfileScreen(
-                // Ulasan hanya dibuat oleh User (penonton).
-                onOpenReviews = if (role == UserRole.USER) {
-                    { navController.navigate(Route.MyReviews) { launchSingleTop = true } }
-                } else {
-                    null
-                },
-                onLogout = appViewModel::logout,
-                isLoggingOut = isLoggingOut,
-            )
+            TabScreen {
+                ProfileScreen(
+                    // Ulasan hanya dibuat oleh User (penonton).
+                    onOpenReviews = if (role == UserRole.USER) {
+                        { navController.navigate(Route.MyReviews) { launchSingleTop = true } }
+                    } else {
+                        null
+                    },
+                    onLogout = appViewModel::logout,
+                    isLoggingOut = isLoggingOut,
+                )
+            }
         }
     }
 }
