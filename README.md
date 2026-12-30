@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-primary-dark.png">
+  <img src="docs/logo/logo-primary.png" alt="Logo GigsHub" width="360">
+</picture>
+
 # GigsHub – Weekly Project
 
 ## Week 1 (9 – 15 November 2026)
@@ -204,3 +209,45 @@ Pada minggu ketujuh, dikembangkan dua modul terakhir aplikasi **GigsHub**, yaitu
 - Merapikan tampilan aplikasi agar konsisten dengan tema Coffee Aesthetic.
 - Pengujian akhir dan perbaikan bug.
 - Persiapan presentasi proyek akhir.
+
+## WEEK 8 (28 Desember 2026 – 3 Januari 2027)
+### Logo Aplikasi, Penyempurnaan Tampilan, dan Pengujian Akhir
+
+Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu ini adalah memasang logo resmi **GigsHub**, menyamakan warna seluruh tampilan dengan tema Coffee Aesthetic, serta menguji aplikasi secara menyeluruh dari sisi User dan Organizer.
+
+<img src="docs/logo/app-icon-1024.png" alt="Ikon aplikasi GigsHub" width="128">
+
+**Logo Aplikasi:**
+
+- Memasang logo resmi GigsHub berbentuk tiket dengan huruf G, menggunakan warna cokelat dari tema aplikasi.
+- Mengganti ikon aplikasi bawaan Android dengan ikon GigsHub, termasuk versi satu warna untuk ikon bertema pada Android 13 ke atas.
+- Menampilkan logo pada halaman Splash dan Login.
+- Menyimpan berkas logo dalam format SVG dan PNG pada folder [docs/logo](docs/logo).
+
+**Penyempurnaan Tampilan:**
+
+- Menerapkan palet Coffee Aesthetic pada seluruh komponen Material 3, sehingga tidak ada lagi warna bawaan yang tampil pada tombol, kartu, dialog, dan formulir.
+- Memperjelas teks pada label status agar lebih mudah dibaca.
+- Merapikan jarak kolom pencarian pada halaman daftar dan menyesuaikan warna bilah status perangkat.
+
+**Perbaikan Backend:**
+
+- Memperbaiki katalog agar event yang sudah berakhir tidak lagi ditampilkan, meskipun Organizer belum mengubah statusnya menjadi Selesai.
+- Memperbaiki data contoh (seeder) agar sesuai dengan aturan aplikasi, yaitu ulasan hanya ada pada event yang sudah berlangsung.
+
+**Pengujian Akhir:**
+
+- Menguji alur Organizer pada Android Emulator: registrasi, membuat event, lineup, dan kategori tiket, memantau pesanan, check-in E-Ticket, hingga menandai event selesai.
+- Menguji alur User: registrasi, mencari event, memesan, membayar, dan membatalkan pesanan, membuka E-Ticket, hingga menulis ulasan.
+- Menguji kondisi khusus: dua User memperebutkan sisa tiket yang sama, pesanan melewati batas pembayaran, E-Ticket dipakai dua kali, tidak ada koneksi internet, dan sesi login berakhir.
+- Menguji tampilan saat layar diputar dan saat ukuran huruf perangkat diperbesar.
+- Menjalankan seluruh pengujian otomatis dengan hasil 136 unit test Android dan 93 test backend berhasil.
+
+**Teknologi yang Digunakan:**
+- Kotlin dan Jetpack Compose (Material 3)
+- Vector Drawable dan Adaptive Icon
+- JUnit dan kotlinx-coroutines-test
+- Laravel REST API (JWT) dan PHPUnit
+
+**Pekerjaan yang Sedang Dipersiapkan:**
+- Persiapan presentasi dan skenario demo aplikasi.
