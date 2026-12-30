@@ -48,6 +48,7 @@ import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.domain.model.Lineup
 import com.example.gigshub.domain.model.SalesStatus
 import com.example.gigshub.feature.event.components.EventInfoSection
+import com.example.gigshub.feature.event.components.LineupFilters
 import com.example.gigshub.feature.event.components.LineupRow
 import com.example.gigshub.feature.event.components.TicketCategoryCard
 import com.example.gigshub.feature.order.manage.EventOrdersTab
@@ -98,6 +99,7 @@ fun ManageEventDetailScreen(
         onAddLineup = { onAddLineup(viewModel.idEvent) },
         onLineupClick = { idLineup -> onEditLineup(viewModel.idEvent, idLineup) },
         onLineupQueryChange = viewModel::onLineupQueryChange,
+        onLineupStageChange = viewModel::onLineupStageChange,
         onAddTicket = { onAddTicket(viewModel.idEvent) },
         onTicketClick = { idKategori -> onEditTicket(viewModel.idEvent, idKategori) },
         onTicketQueryChange = viewModel::onTicketQueryChange,
@@ -120,6 +122,7 @@ private fun ManageEventDetailContent(
     onAddLineup: () -> Unit,
     onLineupClick: (Long) -> Unit,
     onLineupQueryChange: (String) -> Unit,
+    onLineupStageChange: (String?) -> Unit,
     onAddTicket: () -> Unit,
     onTicketClick: (Long) -> Unit,
     onTicketQueryChange: (String) -> Unit,
@@ -166,7 +169,8 @@ private fun ManageEventDetailContent(
             Box(Modifier.weight(1f)) {
                 when (tab) {
                     DetailTab.INFO -> InfoTab(uiState.event, onRetryEvent)
-                    DetailTab.LINEUP -> LineupTab(uiState, onLineupQueryChange, onLineupClick, onRetryLineups)
+                    DetailTab.LINEUP ->
+                        LineupTab(uiState, onLineupQueryChange, onLineupStageChange, onLineupClick, onRetryLineups)
                     DetailTab.TIKET -> TicketTab(uiState, onTicketQueryChange, onTicketStatusChange, onTicketClick, onRetryTickets)
                     DetailTab.PESANAN -> ordersTab()
                     DetailTab.ULASAN -> reviewsTab()
@@ -208,28 +212,31 @@ private fun InfoTab(event: LoadState<Event>, onRetry: () -> Unit) {
 private fun LineupTab(
     uiState: ManageEventDetailUiState,
     onQueryChange: (String) -> Unit,
+    onStageChange: (String?) -> Unit,
     onLineupClick: (Long) -> Unit,
     onRetry: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(top = 12.dp)) {
-        SearchField(
+        LineupFilters(
             query = uiState.lineupQuery,
             onQueryChange = onQueryChange,
-            placeholder = "Cari nama artis atau genre",
+            stages = uiState.lineupStages,
+            selectedStage = uiState.lineupStage,
+            onStageChange = onStageChange,
         )
         Box(Modifier.weight(1f)) {
             when (val lineups = uiState.lineups) {
                 LoadState.Loading -> LoadingView()
                 is LoadState.Error -> ErrorView(lineups.message, onRetry)
                 is LoadState.Ready ->
-                    if (lineups.data.isEmpty()) {
-                        if (uiState.lineupQuery.isNotBlank()) {
-                            EmptyView("Lineup tidak ditemukan", "Coba nama artis atau genre lain.")
+                    if (uiState.visibleLineups.isEmpty()) {
+                        if (uiState.lineupQuery.isNotBlank() || uiState.lineupStage != null) {
+                            EmptyView("Lineup tidak ditemukan", "Coba nama artis, genre, atau panggung lain.")
                         } else {
                             EmptyView("Belum ada lineup", "Tekan \"Tambah Lineup\" untuk menambahkan artis.")
                         }
                     } else {
-                        LineupList(lineups.data, onLineupClick)
+                        LineupList(uiState.visibleLineups, onLineupClick)
                     }
             }
         }
@@ -330,6 +337,7 @@ private fun ManageEventDetailPreview() {
             uiState = ManageEventDetailUiState(event = LoadState.Ready(event), lineups = LoadState.Ready(lineups)),
             snackbarHostState = remember { SnackbarHostState() },
             onBack = {}, onEditEvent = {}, onAddLineup = {}, onLineupClick = {}, onLineupQueryChange = {},
+            onLineupStageChange = {},
             onAddTicket = {}, onTicketClick = {}, onTicketQueryChange = {}, onTicketStatusChange = {},
             onRetryEvent = {}, onRetryLineups = {}, onRetryTickets = {}, ordersTab = {}, reviewsTab = {},
         )

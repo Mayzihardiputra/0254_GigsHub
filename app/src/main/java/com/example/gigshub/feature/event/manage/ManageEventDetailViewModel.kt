@@ -9,6 +9,8 @@ import com.example.gigshub.domain.model.Event
 import com.example.gigshub.domain.model.Lineup
 import com.example.gigshub.domain.model.SalesStatus
 import com.example.gigshub.domain.model.TicketCategory
+import com.example.gigshub.domain.model.onStage
+import com.example.gigshub.domain.model.stages
 import com.example.gigshub.domain.repository.EventRepository
 import com.example.gigshub.domain.repository.LineupRepository
 import com.example.gigshub.domain.repository.TicketCategoryRepository
@@ -30,12 +32,19 @@ import kotlinx.coroutines.launch
 data class ManageEventDetailUiState(
     val event: LoadState<Event> = LoadState.Loading,
     val lineupQuery: String = "",
+    /** Hasil pencarian untuk semua panggung; yang ditampilkan adalah [visibleLineups]. */
     val lineups: LoadState<List<Lineup>> = LoadState.Loading,
+    val lineupStages: List<String> = emptyList(),
+    /** Filter panggung pada tab Lineup; null berarti semua panggung. */
+    val lineupStage: String? = null,
     val ticketQuery: String = "",
     /** Filter status penjualan pada tab Tiket; null berarti semua status. */
     val ticketStatus: SalesStatus? = null,
     val tickets: LoadState<List<TicketCategory>> = LoadState.Loading,
-)
+) {
+    val visibleLineups: List<Lineup>
+        get() = (lineups as? LoadState.Ready)?.data.orEmpty().onStage(lineupStage)
+}
 
 /**
  * Detail event milik Organizer: tab Info, Lineup (FR-21, FR-24), dan Tiket (FR-27, FR-30).
@@ -71,7 +80,7 @@ class ManageEventDetailViewModel(
                 .collectLatest { keyword ->
                     _uiState.update { it.copy(lineups = LoadState.Loading) }
                     val result = lineupRepository.getLineups(idEvent, keyword).toLoadState()
-                    _uiState.update { it.copy(lineups = result) }
+                    _uiState.update { it.withLineups(result, isSearching = keyword.isNotEmpty()) }
                 }
         }
 
@@ -89,6 +98,9 @@ class ManageEventDetailViewModel(
         _uiState.update { it.copy(lineupQuery = value) }
         lineupQuery.value = value
     }
+
+    /** Cukup menyaring data yang sudah dimuat, karena rundown satu event tidak berhalaman. */
+    fun onLineupStageChange(stage: String?) = _uiState.update { it.copy(lineupStage = stage) }
 
     fun onTicketQueryChange(value: String) {
         _uiState.update { it.copy(ticketQuery = value) }
@@ -118,6 +130,24 @@ class ManageEventDetailViewModel(
             val result = eventRepository.getEvent(idEvent).toLoadState()
             _uiState.update { it.copy(event = result) }
         }
+    }
+
+    /**
+     * Pilihan panggung diambil dari rundown lengkap. Hasil pencarian hanya memuat sebagian panggung, sehingga
+     * digabung dengan pilihan sebelumnya. Panggung terpilih yang sudah tidak ada kembali ke "semua".
+     */
+    private fun ManageEventDetailUiState.withLineups(
+        result: LoadState<List<Lineup>>,
+        isSearching: Boolean,
+    ): ManageEventDetailUiState {
+        if (result !is LoadState.Ready) return copy(lineups = result)
+        val found = result.data.stages()
+        val stages = if (isSearching) (lineupStages + found).distinctBy { it.lowercase() } else found
+        return copy(
+            lineups = result,
+            lineupStages = stages,
+            lineupStage = stages.firstOrNull { it.equals(lineupStage, ignoreCase = true) },
+        )
     }
 
     /** Kata kunci kosong langsung diproses; mengetik ditunggu 500 ms agar tidak membanjiri server (NFR-05). */

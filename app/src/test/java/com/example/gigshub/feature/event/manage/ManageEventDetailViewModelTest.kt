@@ -89,6 +89,40 @@ class ManageEventDetailViewModelTest {
     }
 
     @Test
+    fun lineupStageFilter_filtersLoadedData_andKeepsOptionsWhileSearching() = runTest(dispatcher) {
+        lineups.stageByArtist = mapOf("Seringai" to "Main Stage", "Burgerkill" to "Side Stage")
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        assertEquals(listOf("Main Stage", "Side Stage"), viewModel.uiState.value.lineupStages)
+        lineups.queries.clear()
+
+        viewModel.onLineupStageChange("Side Stage")
+        advanceUntilIdle()
+        assertEquals(listOf("Burgerkill"), viewModel.uiState.value.visibleLineups.map { it.namaArtis })
+        assertTrue("filter panggung tidak perlu memanggil server", lineups.queries.isEmpty())
+
+        viewModel.onLineupQueryChange("seringai")
+        advanceUntilIdle()
+        assertEquals(listOf("Main Stage", "Side Stage"), viewModel.uiState.value.lineupStages)
+        assertTrue(viewModel.uiState.value.visibleLineups.isEmpty())
+    }
+
+    @Test
+    fun removedStage_resetsFilterToAll() = runTest(dispatcher) {
+        lineups.stageByArtist = mapOf("Seringai" to "Main Stage", "Burgerkill" to "Side Stage")
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        viewModel.onLineupStageChange("Side Stage")
+
+        lineups.stageByArtist = mapOf("Seringai" to "Main Stage")
+        viewModel.reloadLineups()
+        advanceUntilIdle()
+
+        assertEquals(null, viewModel.uiState.value.lineupStage)
+        assertEquals(listOf("Seringai"), viewModel.uiState.value.visibleLineups.map { it.namaArtis })
+    }
+
+    @Test
     fun lineupError_isShownSeparatelyFromEventInfo() = runTest(dispatcher) {
         lineups.error = "Tidak dapat terhubung ke server."
         val viewModel = createViewModel()
@@ -135,13 +169,17 @@ class ManageEventDetailViewModelTest {
 
     private class FakeLineupRepository : LineupRepository {
         val queries = mutableListOf<String?>()
+        var stageByArtist = mapOf("Seringai" to "Main Stage")
         var error: String? = null
 
         override suspend fun getLineups(idEvent: Long, query: String?): Resource<List<Lineup>> {
             queries += query
             error?.let { return Resource.Error(it) }
             val start = LocalDateTime.of(2027, 1, 8, 21, 0)
-            return Resource.Success(listOf(Lineup(3, idEvent, "Seringai", "Metal", "Main Stage", start, start.plusHours(1), 3, null)))
+            val lineups = stageByArtist.entries.mapIndexed { index, (artis, panggung) ->
+                Lineup(index + 1L, idEvent, artis, "Metal", panggung, start, start.plusHours(1), index + 1, null)
+            }
+            return Resource.Success(lineups.filter { it.namaArtis.contains(query.orEmpty(), ignoreCase = true) })
         }
 
         override suspend fun createLineup(idEvent: Long, form: LineupForm): Resource<Lineup> = throw UnsupportedOperationException()

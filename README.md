@@ -230,6 +230,13 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Memperjelas teks pada label status agar lebih mudah dibaca.
 - Merapikan jarak kolom pencarian pada halaman daftar dan menyesuaikan warna bilah status perangkat.
 
+**Penyesuaian dengan SRS:**
+
+- Menambahkan tab Lineup pada Detail Event User, beserta pencarian nama artis atau genre dan filter panggung.
+- Menambahkan filter panggung pada tab Lineup Organizer.
+- Menambahkan progress bar penjualan pada setiap kategori tiket di halaman Organizer.
+- Membatasi percobaan login maksimal 5 kali per menit dengan pesan yang jelas di aplikasi.
+
 **Perbaikan Backend:**
 
 - Memperbaiki katalog agar event yang sudah berakhir tidak lagi ditampilkan, meskipun Organizer belum mengubah statusnya menjadi Selesai.
@@ -241,7 +248,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Menguji alur User: registrasi, mencari event, memesan, membayar, dan membatalkan pesanan, membuka E-Ticket, hingga menulis ulasan.
 - Menguji kondisi khusus: dua User memperebutkan sisa tiket yang sama, pesanan melewati batas pembayaran, E-Ticket dipakai dua kali, tidak ada koneksi internet, dan sesi login berakhir.
 - Menguji tampilan saat layar diputar dan saat ukuran huruf perangkat diperbesar.
-- Menjalankan seluruh pengujian otomatis dengan hasil 136 unit test Android dan 93 test backend berhasil.
+- Menjalankan seluruh pengujian otomatis dengan hasil 142 unit test Android dan 94 test backend berhasil.
 
 **Teknologi yang Digunakan:**
 - Kotlin dan Jetpack Compose (Material 3)

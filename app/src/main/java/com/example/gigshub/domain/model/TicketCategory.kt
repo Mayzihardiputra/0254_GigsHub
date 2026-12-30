@@ -17,7 +17,10 @@ data class TicketCategory(
     val deskripsi: String?,
     val isActive: Boolean,
     val statusPenjualan: SalesStatus,
-)
+) {
+    /** Bagian kuota yang sudah terjual (0..1) untuk progress bar penjualan. */
+    val soldFraction: Float get() = if (kuota > 0) (terjual.toFloat() / kuota).coerceIn(0f, 1f) else 0f
+}
 
 /** Label status penjualan dari backend; tombol Beli hanya aktif pada [DIJUAL] (FR-31). */
 enum class SalesStatus(val label: String) {

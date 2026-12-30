@@ -3,9 +3,12 @@ package com.example.gigshub.feature.event.detail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -32,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.gigshub.core.ui.components.EmptyView
 import com.example.gigshub.core.ui.components.ErrorView
 import com.example.gigshub.core.ui.components.LoadingView
 import com.example.gigshub.core.ui.components.showLatest
@@ -42,15 +47,24 @@ import com.example.gigshub.domain.model.EventStatus
 import com.example.gigshub.domain.model.Lineup
 import com.example.gigshub.domain.model.SalesStatus
 import com.example.gigshub.domain.model.TicketCategory
+import com.example.gigshub.domain.model.matching
+import com.example.gigshub.domain.model.onStage
+import com.example.gigshub.domain.model.stages
 import com.example.gigshub.feature.event.components.DetailSection
 import com.example.gigshub.feature.event.components.EventInfoSection
+import com.example.gigshub.feature.event.components.LineupFilters
 import com.example.gigshub.feature.event.components.LineupRow
 import com.example.gigshub.feature.event.components.TicketCategoryCard
 import com.example.gigshub.feature.review.event.UserEventReviewsTab
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
-/** Layar Detail Event (User): tab Info (event, lineup, tiket, dan rating; FR-14) dan tab Ulasan ([UserEventReviewsTab]). */
+private enum class DetailTab { INFO, LINEUP, ULASAN }
+
+/**
+ * Layar Detail Event (User, FR-14): tab Info (event, tiket, dan rating), tab Lineup (rundown dengan pencarian
+ * dan filter panggung; FR-21, FR-24), dan tab Ulasan ([UserEventReviewsTab]).
+ */
 @Composable
 fun EventDetailScreen(
     onBack: () -> Unit,
@@ -98,7 +112,9 @@ private fun EventDetailContent(
     /** Tab Ulasan punya ViewModel sendiri, sehingga datanya baru dimuat saat tab dibuka. */
     reviewsTab: @Composable () -> Unit,
 ) {
-    var showReviews by rememberSaveable { mutableStateOf(openReviews) }
+    var selectedTab by rememberSaveable {
+        mutableIntStateOf((if (openReviews) DetailTab.ULASAN else DetailTab.INFO).ordinal)
+    }
 
     Scaffold(
         topBar = {
@@ -114,16 +130,29 @@ private fun EventDetailContent(
             EventDetailUiState.Loading -> LoadingView(modifier)
             is EventDetailUiState.Error -> ErrorView(uiState.message, onRetry, modifier)
             is EventDetailUiState.Content -> Column(modifier) {
-                PrimaryTabRow(selectedTabIndex = if (showReviews) 1 else 0) {
-                    Tab(selected = !showReviews, onClick = { showReviews = false }, text = { Text("Info") })
-                    Tab(
-                        selected = showReviews,
-                        onClick = { showReviews = true },
-                        text = { Text("Ulasan (${uiState.event.jumlahUlasan})") },
-                    )
+                PrimaryTabRow(selectedTabIndex = selectedTab) {
+                    DetailTab.entries.forEach { tab ->
+                        Tab(
+                            selected = selectedTab == tab.ordinal,
+                            onClick = { selectedTab = tab.ordinal },
+                            text = {
+                                Text(
+                                    when (tab) {
+                                        DetailTab.INFO -> "Info"
+                                        DetailTab.LINEUP -> "Lineup (${uiState.event.lineups.size})"
+                                        DetailTab.ULASAN -> "Ulasan (${uiState.event.jumlahUlasan})"
+                                    },
+                                )
+                            },
+                        )
+                    }
                 }
                 Box(Modifier.weight(1f)) {
-                    if (showReviews) reviewsTab() else EventDetailBody(uiState.event, onBuyTicket, Modifier.fillMaxSize())
+                    when (DetailTab.entries[selectedTab]) {
+                        DetailTab.INFO -> EventDetailBody(uiState.event, onBuyTicket, Modifier.fillMaxSize())
+                        DetailTab.LINEUP -> LineupTab(uiState.event.lineups)
+                        DetailTab.ULASAN -> reviewsTab()
+                    }
                 }
             }
         }
@@ -144,17 +173,6 @@ private fun EventDetailBody(
     ) {
         EventInfoSection(event)
 
-        DetailSection("Lineup") {
-            if (event.lineups.isEmpty()) {
-                Text("Lineup belum diumumkan.", style = MaterialTheme.typography.bodyMedium)
-            } else {
-                event.lineups.forEachIndexed { index, lineup ->
-                    if (index > 0) HorizontalDivider()
-                    LineupRow(lineup)
-                }
-            }
-        }
-
         DetailSection("Tiket") {
             if (event.ticketCategories.isEmpty()) {
                 Text("Tiket belum tersedia.", style = MaterialTheme.typography.bodyMedium)
@@ -165,6 +183,42 @@ private fun EventDetailBody(
                         onBuy = { onBuyTicket(event.idEvent, category.idKategoriTiket) },
                         buyEnabled = event.status == EventStatus.PUBLISHED,
                     )
+                }
+            }
+        }
+    }
+}
+
+/** Rundown sudah ikut dimuat bersama detail event, sehingga pencarian dan filter langsung menyaring [lineups]. */
+@Composable
+private fun LineupTab(lineups: List<Lineup>) {
+    if (lineups.isEmpty()) {
+        EmptyView("Lineup belum diumumkan", "Daftar artis akan tampil di sini setelah ditambahkan penyelenggara.")
+        return
+    }
+
+    var query by rememberSaveable { mutableStateOf("") }
+    var selectedStage by rememberSaveable { mutableStateOf<String?>(null) }
+    val stages = lineups.stages()
+    // Panggung bisa hilang setelah data dimuat ulang; filternya kembali ke semua panggung.
+    val stage = selectedStage?.takeIf { it in stages }
+    val visible = lineups.matching(query).onStage(stage)
+
+    Column(Modifier.fillMaxSize().padding(top = 12.dp)) {
+        LineupFilters(
+            query = query,
+            onQueryChange = { query = it },
+            stages = stages,
+            selectedStage = stage,
+            onStageChange = { selectedStage = it },
+        )
+        if (visible.isEmpty()) {
+            EmptyView("Lineup tidak ditemukan", "Coba nama artis, genre, atau panggung lain.")
+        } else {
+            LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+                itemsIndexed(visible, key = { _, lineup -> lineup.idLineup }) { index, lineup ->
+                    if (index > 0) HorizontalDivider()
+                    LineupRow(lineup)
                 }
             }
         }

@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -22,7 +24,7 @@ import com.example.gigshub.domain.model.TicketCategory
 
 /**
  * Kartu kategori tiket dengan label status penjualan (FR-31).
- * [forOrganizer] menampilkan data pengelolaan (terjual/kuota, periode jual, aktif/nonaktif);
+ * [forOrganizer] menampilkan data pengelolaan (progress bar terjual/kuota, periode jual, aktif/nonaktif);
  * Penonton melihat keterangan singkat sesuai status.
  * Bila [onBuy] diisi, tombol Beli tampil dan hanya aktif jika [buyEnabled] dan kategori sedang dijual.
  */
@@ -59,6 +61,12 @@ fun TicketCategoryCard(
                 Text(
                     "Terjual ${category.terjual} dari ${category.kuota} · maks. ${category.maksPerPesanan} per pesanan",
                     style = MaterialTheme.typography.bodySmall,
+                )
+                LinearProgressIndicator(
+                    progress = { category.soldFraction },
+                    drawStopIndicator = {}, // titik di ujung terlihat seperti penjualan saat masih 0
+                    // Tidak dibacakan TalkBack karena angkanya sudah ada pada teks di atas.
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clearAndSetSemantics { },
                 )
                 Text(
                     "Dijual ${Formatters.eventDateTime(category.mulaiJual)} – ${Formatters.eventDateTime(category.akhirJual)}",
