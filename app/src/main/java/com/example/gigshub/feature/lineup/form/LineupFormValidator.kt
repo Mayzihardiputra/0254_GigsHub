@@ -54,7 +54,6 @@ object LineupFormValidator {
 
     fun validate(input: LineupFormInput, context: LineupScheduleContext): Map<LineupField, String> = buildMap {
         required(LineupField.NAMA_ARTIS, "Nama artis", input.namaArtis, 100)
-        symbolError(LineupField.NAMA_ARTIS, input.namaArtis)?.let { putIfAbsent(LineupField.NAMA_ARTIS, it) }
         required(LineupField.GENRE, "Genre", input.genre, 50)
         required(LineupField.PANGGUNG, "Panggung", input.panggung, 50)
 
@@ -68,6 +67,11 @@ object LineupFormValidator {
         }
 
         if (input.deskripsi.trim().length > 2000) put(LineupField.DESKRIPSI, "Deskripsi maksimal 2000 karakter.")
+        listOf(
+            LineupField.NAMA_ARTIS to input.namaArtis,
+            LineupField.PANGGUNG to input.panggung,
+            LineupField.DESKRIPSI to input.deskripsi,
+        ).forEach { (field, value) -> symbolError(field, value)?.let { putIfAbsent(field, it) } }
 
         val mulai = input.waktuMulai
         val selesai = input.waktuSelesai
@@ -93,9 +97,13 @@ object LineupFormValidator {
             }
     }
 
-    /** Nama artis tidak boleh memakai simbol; kolom lain tidak diperiksa. */
-    fun symbolError(field: LineupField, value: String): String? =
-        if (field == LineupField.NAMA_ARTIS) SymbolFilter.error("Nama artis", value) else null
+    /** Nama artis, panggung, dan deskripsi tidak boleh memakai simbol; kolom lain tidak diperiksa. */
+    fun symbolError(field: LineupField, value: String): String? = when (field) {
+        LineupField.NAMA_ARTIS -> SymbolFilter.error("Nama artis", value)
+        LineupField.PANGGUNG -> SymbolFilter.error("Panggung", value)
+        LineupField.DESKRIPSI -> SymbolFilter.error("Deskripsi", value)
+        else -> null
+    }
 
     /**
      * Kesalahan waktu tampil dari waktu yang sudah dipilih: harus berurutan dan berada dalam jadwal event.

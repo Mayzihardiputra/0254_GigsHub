@@ -86,14 +86,22 @@ class LineupFormValidatorTest {
     }
 
     @Test
-    fun artistName_rejectsSymbolsButAcceptsNumbers() {
+    fun artistStageAndDescription_rejectSymbolsButAcceptNumbers() {
         "!@#\$%^&*()".forEach { symbol ->
+            val errors = LineupFormValidator.validate(
+                valid().copy(namaArtis = "Band$symbol", panggung = "Stage$symbol", deskripsi = "Seru$symbol"), context,
+            )
             assertEquals(
-                "Nama artis tidak boleh memakai simbol !@#\$%^&*().",
-                LineupFormValidator.validate(valid().copy(namaArtis = "Band$symbol"), context)[LineupField.NAMA_ARTIS],
+                mapOf(
+                    LineupField.NAMA_ARTIS to "Nama artis tidak boleh memakai simbol !@#\$%^&*().",
+                    LineupField.PANGGUNG to "Panggung tidak boleh memakai simbol !@#\$%^&*().",
+                    LineupField.DESKRIPSI to "Deskripsi tidak boleh memakai simbol !@#\$%^&*().",
+                ),
+                errors,
             )
         }
-        assertTrue(LineupFormValidator.validate(valid().copy(namaArtis = "Maliq n D'Essentials 21"), context).isEmpty())
+        val numbers = valid().copy(namaArtis = "Maliq n D'Essentials 21", panggung = "Stage 2", deskripsi = "Tampil ke-2, 60 menit.")
+        assertTrue(LineupFormValidator.validate(numbers, context).isEmpty())
     }
 
     @Test
