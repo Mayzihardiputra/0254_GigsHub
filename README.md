@@ -247,6 +247,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 
 **Perbaikan Backend:**
 
+- Menyediakan koleksi Postman berisi 62 request untuk menguji seluruh endpoint REST API, tersedia di repository backend.
 - Memperbaiki katalog agar event yang sudah berakhir tidak lagi ditampilkan, meskipun Organizer belum mengubah statusnya menjadi Selesai.
 - Memperbaiki data contoh (seeder) agar sesuai dengan aturan aplikasi, yaitu ulasan hanya ada pada event yang sudah berlangsung.
 
