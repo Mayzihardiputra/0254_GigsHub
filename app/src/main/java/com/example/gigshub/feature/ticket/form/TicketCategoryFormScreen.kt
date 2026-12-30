@@ -52,6 +52,7 @@ import com.example.gigshub.core.ui.components.LoadingButton
 import com.example.gigshub.core.ui.components.LoadingView
 import com.example.gigshub.core.ui.theme.GigsHubTheme
 import com.example.gigshub.di.AppViewModelProvider
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** Formulir Tambah/Ubah Kategori Tiket + Hapus Kategori Tiket (FR-25, FR-26, FR-28, FR-29). */
@@ -231,6 +232,9 @@ private fun FormFields(
             onValueChange = onMulaiJualChange,
             error = errors[TicketCategoryField.MULAI_JUAL],
             enabled = enabled,
+            selectableDates = uiState.rules?.let {
+                TicketCategoryFormValidator.salesStartDates(it.eventMulai, LocalDate.now())
+            },
         )
         DateTimeField(
             label = "Akhir penjualan",

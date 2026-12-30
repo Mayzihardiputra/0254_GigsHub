@@ -243,6 +243,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Memperketat validasi pendaftaran: simbol pada nama dan email langsung ditolak saat diketik, serta kata sandi hanya boleh berisi 8 sampai 20 huruf atau angka.
 - Memperketat validasi event dan kategori tiket: simbol `!@#$%^&*()` pada judul, deskripsi, genre, lokasi event, dan nama kategori langsung ditolak saat diketik.
 - Membatasi jadwal event: tanggal mulai tidak boleh sudah lewat dan maksimal 2 tahun ke depan, sedangkan tanggal selesai maksimal 14 hari setelah tanggal mulai.
+- Membatasi waktu mulai penjualan tiket agar tidak dapat diisi tanggal sebelum hari ini.
 - Memperketat validasi lineup: simbol pada nama artis, genre, panggung, dan deskripsi langsung ditolak, dan waktu tampil hanya dapat dipilih di dalam jadwal event dengan pesan pada kolom yang salah.
 
 **Perbaikan Backend:**
@@ -257,7 +258,7 @@ Pada minggu kedelapan, tidak ada modul fitur baru yang ditambahkan. Fokus minggu
 - Menguji alur User: registrasi, mencari event, memesan, membayar, dan membatalkan pesanan, membuka E-Ticket, hingga menulis ulasan.
 - Menguji kondisi khusus: dua User memperebutkan sisa tiket yang sama, pesanan melewati batas pembayaran, E-Ticket dipakai dua kali, tidak ada koneksi internet, dan sesi login berakhir.
 - Menguji tampilan saat layar diputar dan saat ukuran huruf perangkat diperbesar.
-- Menjalankan seluruh pengujian otomatis dengan hasil 169 unit test Android dan 100 test backend berhasil.
+- Menjalankan seluruh pengujian otomatis dengan hasil 172 unit test Android dan 102 test backend berhasil.
 
 **Teknologi yang Digunakan:**
 - Kotlin dan Jetpack Compose (Material 3)

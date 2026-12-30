@@ -1,6 +1,7 @@
 package com.example.gigshub.feature.ticket.form
 
 import com.example.gigshub.core.common.SymbolFilter
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -38,6 +39,8 @@ data class TicketCategoryRules(
     val otherNames: List<String>,
     /** Jumlah tiket terjual pada kategori yang diubah; 0 saat menambah. */
     val terjual: Int = 0,
+    /** Mulai penjualan yang tersimpan di server; null saat menambah. */
+    val savedMulaiJual: LocalDateTime? = null,
 )
 
 /**
@@ -57,7 +60,15 @@ object TicketCategoryFormValidator {
         else -> null
     }
 
-    fun validate(input: TicketCategoryFormInput, rules: TicketCategoryRules): Map<TicketCategoryField, String> = buildMap {
+    /** Tanggal yang dapat dipilih pada kalender mulai penjualan: dari hari ini sampai hari event dimulai. */
+    fun salesStartDates(eventMulai: LocalDateTime, today: LocalDate): ClosedRange<LocalDate> =
+        today..maxOf(today, eventMulai.toLocalDate())
+
+    fun validate(
+        input: TicketCategoryFormInput,
+        rules: TicketCategoryRules,
+        today: LocalDate,
+    ): Map<TicketCategoryField, String> = buildMap {
         val nama = input.namaKategori.trim()
         val simbolNama = symbolError(TicketCategoryField.NAMA_KATEGORI, nama)
         when {
@@ -101,7 +112,12 @@ object TicketCategoryFormValidator {
 
         val mulai = input.mulaiJual
         val akhir = input.akhirJual
-        if (mulai == null) put(TicketCategoryField.MULAI_JUAL, "Mulai penjualan wajib diisi.")
+        when {
+            mulai == null -> put(TicketCategoryField.MULAI_JUAL, "Mulai penjualan wajib diisi.")
+            // Waktu yang tidak diubah tetap diterima agar kategori yang sudah dijual masih bisa diperbarui.
+            mulai != rules.savedMulaiJual && mulai.toLocalDate() < today ->
+                put(TicketCategoryField.MULAI_JUAL, "Mulai penjualan tidak boleh sebelum hari ini.")
+        }
         when {
             akhir == null -> put(TicketCategoryField.AKHIR_JUAL, "Akhir penjualan wajib diisi.")
             mulai != null && !akhir.isAfter(mulai) ->

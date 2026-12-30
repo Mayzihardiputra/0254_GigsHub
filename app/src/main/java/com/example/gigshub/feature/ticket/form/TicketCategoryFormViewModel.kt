@@ -110,7 +110,7 @@ class TicketCategoryFormViewModel(
         val rules = state.rules
         if (state.isBusy || rules == null) return
 
-        val errors = TicketCategoryFormValidator.validate(state.input, rules)
+        val errors = TicketCategoryFormValidator.validate(state.input, rules, now().toLocalDate())
         if (errors.isNotEmpty()) {
             _uiState.update { it.copy(errors = errors, message = "Periksa kembali data yang belum sesuai.") }
             return
@@ -184,7 +184,12 @@ class TicketCategoryFormViewModel(
         val category = event.ticketCategories.firstOrNull { it.idKategoriTiket == idKategoriTiket }
             ?: return base.copy(loadError = "Kategori tiket tidak ditemukan. Mungkin sudah dihapus.")
         return base.copy(
-            rules = TicketCategoryRules(event.tanggalMulai, others.map { it.namaKategori }, category.terjual),
+            rules = TicketCategoryRules(
+                eventMulai = event.tanggalMulai,
+                otherNames = others.map { it.namaKategori },
+                terjual = category.terjual,
+                savedMulaiJual = category.mulaiJual,
+            ),
             input = TicketCategoryFormInput(
                 namaKategori = category.namaKategori,
                 harga = category.harga.toLong().toString(),
