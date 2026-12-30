@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -103,15 +104,9 @@ private fun LoginContent(
             .padding(horizontal = 24.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        GigsHubLogo(width = 112.dp)
+        // Digeser sebesar ruang kosong di sisi kiri gambar agar ikon sejajar dengan teks di bawahnya.
+        GigsHubLogo(Modifier.offset(x = (-7).dp))
         Spacer(Modifier.height(12.dp))
-        Text(
-            text = "GigsHub",
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.height(4.dp))
         Text(
             text = "Masuk untuk membeli tiket dan menikmati konser favoritmu.",
             style = MaterialTheme.typography.bodyMedium,

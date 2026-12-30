@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">GigsHub — ikon aplikasi</title>
+  <defs><mask id="mapp" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><circle cx="358" cy="116" r="30" fill="#000"/><circle cx="358" cy="396" r="30" fill="#000"/><path d="M220 186H166A38 38 0 0 0 128 224V288A38 38 0 0 0 166 326H230A38 38 0 0 0 268 288V256" fill="none" stroke="#000" stroke-width="48"/><rect x="200" y="232.0" width="92.0" height="48" fill="#000"/></mask></defs>
+  <rect width="512" height="512" rx="112" fill="#F5EDE3"/>
+  <g transform="translate(51.2 51.2) scale(0.8)">
+    <g mask="url(#mapp)">
+      <path d="M88 116H348V396H88A40 40 0 0 1 48 356V156A40 40 0 0 1 88 116Z" fill="#6F4E37"/>
+      <path d="M368 116H424A40 40 0 0 1 464 156V356A40 40 0 0 1 424 396H368Z" fill="#C98B4E"/>
+    </g>
+  </g>
+</svg>

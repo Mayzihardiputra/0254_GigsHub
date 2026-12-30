@@ -1,25 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo Tiket G untuk ikon aplikasi -->
+<!-- Ikon tiket G; sumber: docs/logo/app-icon.svg -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:pivotX="256"
-        android:pivotY="256"
-        android:rotation="-12"
-        android:scaleX="0.140625"
-        android:scaleY="0.140625"
-        android:translateX="-202"
-        android:translateY="-202">
+        android:scaleX="0.1125"
+        android:scaleY="0.1125"
+        android:translateX="25.2"
+        android:translateY="25.2">
         <path
-            android:fillColor="#FFF9F0"
+            android:fillColor="#6F4E37"
             android:fillType="evenOdd"
-            android:pathData="M120,160H302A20,20 0 0 0 342,160H392A28,28 0 0 1 420,188V324A28,28 0 0 1 392,352H342A20,20 0 0 0 302,352H120A28,28 0 0 1 92,324V188A28,28 0 0 1 120,160ZM253.05,211.84A66,66 0 1 0 270,256A16,16 0 0 0 254,240H204V272H234A34,34 0 1 1 229.27,233.25ZM313,216a9,9 0 1,0 18,0a9,9 0 1,0 -18,0ZM313,256a9,9 0 1,0 18,0a9,9 0 1,0 -18,0ZM313,296a9,9 0 1,0 18,0a9,9 0 1,0 -18,0Z" />
+            android:pathData="M88,116H328A30,30 0 0 0 348,144.284V367.716A30,30 0 0 0 328,396H88A40,40 0 0 1 48,356V156A40,40 0 0 1 88,116ZM220,162H166A62,62 0 0 0 104,224V288A62,62 0 0 0 166,350H230A62,62 0 0 0 292,288V232H200V280H244V288A14,14 0 0 1 230,302H166A14,14 0 0 1 152,288V224A14,14 0 0 1 166,210H220Z" />
         <path
-            android:fillColor="#B08968"
-            android:fillType="evenOdd"
-            android:pathData="M374,206A12,12 0 0 1 386,218V294A12,12 0 0 1 362,294V218A12,12 0 0 1 374,206Z" />
+            android:fillColor="#C98B4E"
+            android:pathData="M388,116H424A40,40 0 0 1 464,156V356A40,40 0 0 1 424,396H388A30,30 0 0 0 368,367.716V144.284A30,30 0 0 0 388,116Z" />
     </group>
 </vector>

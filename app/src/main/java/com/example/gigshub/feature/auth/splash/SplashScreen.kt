@@ -14,12 +14,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.gigshub.core.ui.components.GigsHubLogo
+import com.example.gigshub.core.ui.components.GigsHubStackedLogo
 import com.example.gigshub.core.ui.theme.GigsHubTheme
 import com.example.gigshub.di.AppViewModelProvider
 
@@ -45,14 +44,8 @@ private fun SplashContent() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        GigsHubLogo(width = 180.dp)
+        GigsHubStackedLogo()
         Spacer(Modifier.height(16.dp))
-        Text(
-            text = "GigsHub",
-            style = MaterialTheme.typography.displayMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
         Text(
             text = "Konser favoritmu dalam satu genggaman",
             style = MaterialTheme.typography.bodyMedium,
